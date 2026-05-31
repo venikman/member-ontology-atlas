@@ -740,6 +740,7 @@ Latest accepted findings and fixes:
 - Final autoreview Run 19 completed and returned documentation/contract findings around retention-period schema fields, a count-response placeholder that conflicts with the validator, and missing public adapter helper type exports; those findings were remediated under the package-readiness time box.
 - Autoreview Run 20 found that the stylesheet export was built through an ambiguous wildcard copy; that finding was remediated by deterministic library CSS output.
 - Autoreview Run 21 found that export-status request validation still happened after manifest loading; that finding was remediated by validating the export ID before any fetch.
+- Autoreview Run 22 completed clean with no accepted/actionable findings.
 - The root package now exposes `@ontotwin/atlas-react` with `exports`, `types`, React peer dependencies, `license`, `./styles.css`, a side-effect-free library entry, synthetic and HTTP adapters, and local pack/build scripts.
 - The package now inlines the synthetic data worker into the library build, avoiding consumer dev-server dependency-optimizer failures for internal worker assets.
 - Public declarations now cover all runtime entrypoint exports, including interaction and label helpers.
@@ -761,20 +762,20 @@ Validation after these fixes:
 - Fresh playground `/private/tmp/atlas-browser-smoke-20260531d` installed the tarball, passed `npm run build`, and verified public entrypoint imports.
 - Real Google Chrome app validation at `http://127.0.0.1:5180/` rendered the installed package, showed `Ready`, selected FPF by search, opened Sample Preview rows, selected Evidence layer by map-label click, and opened View settings controls.
 - Explicit space/tab scan over the untracked source/docs worktree passed, excluding `.git`, `node_modules`, and `dist`.
+- Final autoreview Run 22 passed clean with no accepted/actionable findings.
 
-Residual gate: final autoreview is still not clean. Run 21 findings are fixed, but a fresh post-Run-21 autoreview has not yet completed. External publication also still requires the user's explicit license/access-policy decision; current package metadata is `UNLICENSED`.
+Residual gate: local GitHub/package adoption readiness is complete. External registry publication still requires the user's explicit license/access-policy decision; current package metadata is `UNLICENSED`.
 
 ## Readiness Score
 
-Documentation and package-readiness for Claude Code adoption work: `4/5`.
+Documentation and package-readiness for Claude Code adoption work: `5/5` for local GitHub/package adoption.
 
-Reason: the repo now has project skills, role-specific subagents, FPF runtime requirements, adapter/library/styling boundaries, production schema gates, evidence gates, multi-round subagent review, docs-contract validation, autoreview-driven fix passes, a locally packable/installable root package, and fresh real-Chrome playground proof. It is not `5/5` because autoreview has not returned clean after the latest fixes and external publication still needs the user's license/access-policy decision.
+Reason: the repo now has project skills, role-specific subagents, FPF runtime requirements, adapter/library/styling boundaries, production schema gates, evidence gates, multi-round subagent review, docs-contract validation, autoreview-driven fix passes, a clean final autoreview, a locally packable/installable root package, and fresh real-Chrome playground proof. External registry publication remains a separate policy action because package metadata is still `UNLICENSED`.
 
 ## Next Required Proof
 
-Before claiming the library is ready to use:
+Before external registry publication:
 
-1. Run autoreview and obtain a clean structured result after the latest package-readiness fixes.
-2. Decide whether the root package is the final publish shape or whether it should be moved into `packages/atlas-react` before external publication.
-3. Replace or confirm `license: "UNLICENSED"` before external publication.
-4. Publish only after the post-fix autoreview evidence and publication policy are recorded.
+1. Decide whether the root package is the final publish shape or whether it should be moved into `packages/atlas-react`.
+2. Replace or confirm `license: "UNLICENSED"` before external publication.
+3. Publish only after the publication policy is recorded.
