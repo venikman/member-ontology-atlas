@@ -1,0 +1,55 @@
+{
+  "name": "@ontotwin/atlas-react",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "OntoTwin atlas React library and synthetic adoption playground.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "docs/production-manifest-schema.md",
+    "docs/atlas-adapter-contract.md",
+    "docs/react-library-representation-strategy.md"
+  ],
+  "sideEffects": [
+    "./dist/styles.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "npm run build:app && npm run build:lib",
+    "build:app": "vite build",
+    "build:lib": "vite build --config vite.lib.config.js && cp src/index.d.ts dist/index.d.ts",
+    "pack:local": "npm pack --dry-run",
+    "test": "node --test src/atlasInteraction.test.js src/atlasLabels.test.js src/atlasLookup.test.js src/atlasManifest.test.js src/memberAtlas.test.js src/docsContract.test.js && vitest run src/*.test.jsx",
+    "test:docs": "node --test src/docsContract.test.js"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@vitejs/plugin-react": "^5.0.0",
+    "jsdom": "^29.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vite": "^7.0.0",
+    "vitest": "^4.1.7"
+  }
+}
