@@ -45,6 +45,37 @@ npm test
 npm run build
 ```
 
+## Package
+
+The root package is locally packable as `@ontotwin/atlas-react`.
+
+```bash
+npm run build:lib
+npm run pack:local -- --cache /private/tmp/npm-cache
+```
+
+The package exports:
+
+- `@ontotwin/atlas-react`
+- `@ontotwin/atlas-react/styles.css`
+
+Minimal fresh-app adoption:
+
+```js
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { OntologyAtlas, createSyntheticDemoAdapter } from "@ontotwin/atlas-react";
+import "@ontotwin/atlas-react/styles.css";
+
+const adapter = createSyntheticDemoAdapter();
+
+createRoot(document.getElementById("root")).render(
+  React.createElement(OntologyAtlas, { adapter })
+);
+```
+
+The current package surface includes `OntologyAtlas`, `AtlasProvider`, `useAtlasController`, `useAtlasSelection`, `createSyntheticDemoAdapter`, `createHttpAtlasAdapter`, interaction and label helpers, the manifest/tile/count validators, and public adapter helper types in `dist/index.d.ts`.
+
 ## Demo
 
 Use `docs/demo-playbook.md` for the current FPF-scoped demo and validation flow.

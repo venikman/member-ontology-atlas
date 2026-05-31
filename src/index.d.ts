@@ -14,7 +14,7 @@ export type LabelTile = Record<string, unknown>;
 export type SearchRequest = { query: string; mode?: string };
 export type SelectionTarget = Record<string, unknown> | null;
 export type SearchResult = Record<string, unknown>;
-export type RecordRequest = { record_id?: string; recordId?: string };
+export type RecordRequest = { record_id: string; recordId?: never } | { recordId: string; record_id?: never };
 export type RecordDetail = Record<string, unknown>;
 export type RecordsBatchRequest = Record<string, unknown>;
 export type RecordsBatchResult = Record<string, unknown>;
@@ -23,9 +23,24 @@ export type TableResult = Record<string, unknown>;
 export type LassoRequest = Record<string, unknown>;
 export type LassoResult = Record<string, unknown>;
 export type ExportRequest = Record<string, unknown>;
-export type ExportStatusRequest = { export_id?: string; exportId?: string };
+export type ExportStatusRequest = { export_id: string; exportId?: never } | { exportId: string; export_id?: never };
 export type ExportResult = Record<string, unknown>;
 export type CountSource = "exact" | "aggregate" | "sampled" | "estimated" | "loaded_tile";
+export type Point2D = { x: number; y: number };
+export type LabelHitTarget = {
+  clusterIndex: number;
+  groupId?: string;
+  labelId?: string;
+  label?: string;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
+export type CanvasActivation =
+  | { type: "cluster-label"; clusterIndex: number; groupId?: string; labelId?: string; label?: string }
+  | { type: "pin-record" | "select-record"; record: Record<string, unknown>; point: Point2D | null }
+  | { type: "empty" };
 
 export interface AtlasAdapter {
   loadManifest(): Promise<AtlasManifest>;
@@ -59,3 +74,22 @@ export function assertAtlasCountResponse<T>(response: T, manifest: AtlasManifest
 export function validatePublicTilePayload(payload: unknown, manifest: AtlasManifest): { ok: boolean; errors: string[] };
 export function assertPublicTilePayload<T>(payload: T, manifest: AtlasManifest): T;
 export function resolveAtlasLookup(rawQuery: string, manifest?: AtlasManifest): SearchResult;
+export function resolveCanvasActivation(options: {
+  point: Point2D;
+  labelTargets?: LabelHitTarget[];
+  getPointHit?: () => { record?: Record<string, unknown>; point?: Point2D } | null;
+  selectionTool?: "explore" | "pin" | string;
+  preferPointHit?: boolean;
+}): CanvasActivation;
+export function clamp(value: number, min: number, max: number): number;
+export function hitTestLabelTargets(point: Point2D, targets: LabelHitTarget[]): LabelHitTarget | null;
+export function labelFontSize(cameraZoom: number): number;
+export function makeLabelHitTarget(options: {
+  clusterIndex: number;
+  groupId?: string;
+  labelId?: string;
+  label?: string;
+  screen: Point2D;
+  cameraZoom: number;
+  textWidth: number;
+}): LabelHitTarget;

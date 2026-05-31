@@ -6,9 +6,9 @@ Date: 2026-05-31.
 
 ## Current State
 
-- The repo is a React/Vite atlas demo with production-shaped contracts and Claude Code adoption skills.
-- The repo is not yet an installable `@ontotwin/atlas-react` package.
-- The current skills are readiness and execution guidance for Claude Code; they are not proof that library extraction has already happened.
+- The repo is a React/Vite atlas demo with production-shaped contracts, Claude Code adoption skills, and a root `@ontotwin/atlas-react` package entrypoint.
+- The root package now has package metadata, public exports, public type declarations, a style export, and a local pack/build route.
+- Fresh-playground install and browser adoption proof are still required before claiming external adoption complete.
 - Active FPF runtime access was available during this review, with source hash `sha256:73c08fb554cc5920f4bf5497e0d356ab6d3bcd5bdb605f8dcc2f82587565005e`.
 - Continuation FPF refresh on 2026-05-31 reported hosted `fpf_reference` fresh with built time `2026-05-31T09:25:00.097Z`, compiler mode `local_vectorless`, and the same source hash.
 - The git repository currently has no tracked files, so historical `git diff --check` entries are command logs only; they do not validate the untracked worktree. Use tests, builds, explicit file scans, and stored evidence reports for current proof.
@@ -737,31 +737,44 @@ Latest accepted findings and fixes:
 - Manifest lookup now indexes label aliases and search tokens through their target groups.
 - Ambiguous lookup terms now stay fail-closed after repeated collisions.
 - Docs-contract validation now requires the documented ontology steward and vector/graph reviewer agent files.
-- Final autoreview Run 19 completed and returned remaining accepted documentation/contract findings around retention-period schema fields, a count-response placeholder that conflicts with the validator, and missing public adapter helper type exports.
+- Final autoreview Run 19 completed and returned documentation/contract findings around retention-period schema fields, a count-response placeholder that conflicts with the validator, and missing public adapter helper type exports; those findings were remediated under the package-readiness time box.
+- Autoreview Run 20 found that the stylesheet export was built through an ambiguous wildcard copy; that finding was remediated by deterministic library CSS output.
+- Autoreview Run 21 found that export-status request validation still happened after manifest loading; that finding was remediated by validating the export ID before any fetch.
+- The root package now exposes `@ontotwin/atlas-react` with `exports`, `types`, React peer dependencies, `license`, `./styles.css`, a side-effect-free library entry, synthetic and HTTP adapters, and local pack/build scripts.
+- The package now inlines the synthetic data worker into the library build, avoiding consumer dev-server dependency-optimizer failures for internal worker assets.
+- Public declarations now cover all runtime entrypoint exports, including interaction and label helpers.
+- Production manifest/API docs now include the live `session_access` route required by `getSessionAccess()`.
+- HTTP adapter identifier validation now rejects missing record/export identifiers before any network fetch.
 
 Validation after these fixes:
 
 - `node --test src/atlasManifest.test.js src/docsContract.test.js`: passed.
 - `npm exec -- vitest run src/app.test.jsx`: passed.
-- `npm test`: passed 30 Node tests and 11 Vitest tests after Run 18 fixes.
+- `npm test`: passed 33 Node tests and 11 Vitest tests after package-readiness fixes.
 - `npm run test:docs`: passed.
-- `npm run build`: passed.
+- `npm run build`: passed app and library builds.
+- `npm run build:lib`: passed.
+- `npm run pack:local -- --cache /private/tmp/npm-cache`: passed npm pack dry-run.
+- `npm pack --cache /private/tmp/npm-cache --pack-destination /private/tmp`: produced `/private/tmp/ontotwin-atlas-react-0.1.0.tgz`.
+- `npm install --prefix /private/tmp/atlas-adoption-smoke --cache /private/tmp/npm-cache --ignore-scripts /private/tmp/ontotwin-atlas-react-0.1.0.tgz react@19.0.0 react-dom@19.0.0`: passed.
+- Public entrypoint import from `/private/tmp/atlas-adoption-smoke` verified `OntologyAtlas`, `AtlasProvider`, `useAtlasController`, `useAtlasSelection`, `createSyntheticDemoAdapter`, and `createHttpAtlasAdapter`.
+- Fresh playground `/private/tmp/atlas-browser-smoke-20260531d` installed the tarball, passed `npm run build`, and verified public entrypoint imports.
+- Real Google Chrome app validation at `http://127.0.0.1:5180/` rendered the installed package, showed `Ready`, selected FPF by search, opened Sample Preview rows, selected Evidence layer by map-label click, and opened View settings controls.
 - Explicit space/tab scan over the untracked source/docs worktree passed, excluding `.git`, `node_modules`, and `dist`.
 
-Residual gate: final autoreview is still not clean. The app-bundled Codex retry after Run 18 completed as Run 19 with accepted findings recorded in `docs/review-evidence.md`. Those Run 19 findings remain open because the autoreview loop was stopped after that attempt.
+Residual gate: final autoreview is still not clean. Run 21 findings are fixed, but a fresh post-Run-21 autoreview has not yet completed. External publication also still requires the user's explicit license/access-policy decision; current package metadata is `UNLICENSED`.
 
 ## Readiness Score
 
-Documentation readiness for Claude Code adoption work: `4/5`.
+Documentation and package-readiness for Claude Code adoption work: `4/5`.
 
-Reason: the repo now has project skills, role-specific subagents, FPF runtime requirements, adapter/library/styling boundaries, production schema gates, evidence gates, multi-round subagent review, docs-contract validation, and an autoreview-driven fix pass. It is not `5/5` because autoreview has not returned clean after the latest fixes and the library package has not been extracted or installed in a fresh playground yet.
+Reason: the repo now has project skills, role-specific subagents, FPF runtime requirements, adapter/library/styling boundaries, production schema gates, evidence gates, multi-round subagent review, docs-contract validation, autoreview-driven fix passes, a locally packable/installable root package, and fresh real-Chrome playground proof. It is not `5/5` because autoreview has not returned clean after the latest fixes and external publication still needs the user's license/access-policy decision.
 
 ## Next Required Proof
 
 Before claiming the library is ready to use:
 
-1. Run real Claude Code subagents for library boundary, adapter/mapping, privacy/security, styling/workflow, QA evidence, and deployment/licensing.
-2. Run autoreview and obtain a clean structured result.
-3. Extract or create the package shape in `packages/atlas-react`.
-4. Install the package into a fresh React playground.
-5. Verify public exports, stylesheet import, synthetic adapter rendering, search, label click, table drawer, settings, tests, and build.
+1. Run autoreview and obtain a clean structured result after the latest package-readiness fixes.
+2. Decide whether the root package is the final publish shape or whether it should be moved into `packages/atlas-react` before external publication.
+3. Replace or confirm `license: "UNLICENSED"` before external publication.
+4. Publish only after the post-fix autoreview evidence and publication policy are recorded.

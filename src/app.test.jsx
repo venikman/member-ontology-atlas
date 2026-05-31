@@ -213,6 +213,7 @@ test("protected workflow state fails closed without disclosure and authorization
       records: "/api/atlas/atlas_2026_05_31/records",
       table: "/api/atlas/atlas_2026_05_31/table",
       lasso: "/api/atlas/atlas_2026_05_31/lasso",
+      session_access: "/api/atlas/atlas_2026_05_31/session-access",
       exports: "/api/atlas/atlas_2026_05_31/exports"
     },
     search: {
@@ -432,6 +433,12 @@ test("protected workflow state fails closed without disclosure and authorization
     productionEnabled({
       ...productionReadyManifest,
       api: { ...productionReadyManifest.api, exports: undefined }
+    })
+  ).toBe(false);
+  expect(
+    productionEnabled({
+      ...productionReadyManifest,
+      api: { ...productionReadyManifest.api, session_access: undefined }
     })
   ).toBe(false);
   expect(

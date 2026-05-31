@@ -22,6 +22,14 @@ function withQuery(url, params) {
   return url.startsWith("http") ? next.toString() : `${next.pathname}${next.search}`;
 }
 
+function readRequiredId(request, snakeKey, camelKey, label) {
+  const value = request?.[snakeKey] ?? request?.[camelKey];
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new Error(`${label} requires ${snakeKey} or ${camelKey}`);
+  }
+  return value;
+}
+
 export function createSyntheticDemoAdapter(options = {}) {
   const manifest = buildAtlasManifest(options.manifestOptions ?? {});
   const adapter = {
@@ -124,7 +132,8 @@ export function createHttpAtlasAdapter({ baseUrl, atlasVersion, fetchImpl = glob
       return readJson(await fetchImpl(withQuery(joinUrl(prefix, "search"), { q: request.query, mode: request.mode })));
     },
     async getRecord(request) {
-      return readJson(await fetchImpl(joinUrl(prefix, `records/${encodeURIComponent(request.record_id ?? request.recordId)}`)));
+      const recordId = readRequiredId(request, "record_id", "recordId", "getRecord");
+      return readJson(await fetchImpl(joinUrl(prefix, `records/${encodeURIComponent(recordId)}`)));
     },
     async getRecordsBatch(request) {
       return postJson("records:batch", request);
@@ -154,8 +163,8 @@ export function createHttpAtlasAdapter({ baseUrl, atlasVersion, fetchImpl = glob
       return result;
     },
     async getExportStatus(request) {
+      const exportId = encodeURIComponent(readRequiredId(request, "export_id", "exportId", "getExportStatus"));
       const manifest = await loadManifest();
-      const exportId = encodeURIComponent(request.export_id ?? request.exportId);
       const result = await readJson(await fetchImpl(joinUrl(prefix, `exports/${exportId}`)));
       if (result.count) {
         assertAtlasCountResponse(result.count, manifest);

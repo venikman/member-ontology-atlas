@@ -520,25 +520,91 @@ Command: same app-bundled Codex command as Run 13.
 
 Status: completed with accepted findings. The autoreview loop was stopped after this run per user direction to avoid continuing indefinitely.
 
-Findings accepted and not yet fixed:
+Findings accepted:
 
 - P2: canonical production manifest schema requires retention owner and periods as a stop gate but only exposes retention status enums, so the manifest cannot encode actual retention periods or policy handles.
 - P2: `docs/atlas-adapter-contract.md` uses `job_supplied_policy` in a count-response example even though the executable validator treats that sentinel as unresolved.
 - P3: `.claude/skills/ontotwin-library-adoption/SKILL.md` exports `AtlasAdapter` but omits the newly required public adapter helper types such as `AtlasSessionAccess` and export request/result/status types.
 
-Validation state before Run 19:
+Fixes applied:
 
-- `node --test src/atlasLookup.test.js src/docsContract.test.js`: passed 11 tests.
+- Added client-safe retention period policy-handle fields: `logs_period`, `exports_period`, and `screenshots_period` to the production schema, React strategy, Claude Code mapping skill, synthetic manifest, production-ready fixture, and protected-workflow gate.
+- Replaced the adapter count-response example's rejected `job_supplied_policy` sentinel with `public_policy_handle`.
+- Expanded the library adoption skill's public type export target to include `AtlasSessionAccess` and adapter request/result helper types including `ExportRequest`, `ExportStatusRequest`, and `ExportResult`.
+- Added a root publishable package entrypoint for `@ontotwin/atlas-react`, with package exports, type declarations, React peer dependencies, CSS subpath export, library build script, HTTP/synthetic adapters, and side-effect-free app/library entry separation.
+
+Validation after Run 19 fixes:
+
+- `node --test src/atlasManifest.test.js src/docsContract.test.js`: passed 9 tests.
 - `npm exec -- vitest run src/app.test.jsx`: passed 11 tests.
-- `npm test`: passed 30 Node tests and 11 Vitest tests.
-- `npm run build`: passed.
-- Explicit space/tab scan over the untracked source/docs worktree passed, excluding `.git`, `node_modules`, and `dist`.
+- `npm test`: passed 33 Node tests and 11 Vitest tests.
+- `npm run build`: passed app and library builds.
+- `npm run build:lib`: passed and produced `dist/index.js`, `dist/index.d.ts`, and `dist/styles.css`.
+- `npm run pack:local -- --cache /private/tmp/npm-cache`: passed npm pack dry-run for `@ontotwin/atlas-react@0.1.0`.
+- `npm pack --cache /private/tmp/npm-cache --pack-destination /private/tmp`: produced `/private/tmp/ontotwin-atlas-react-0.1.0.tgz`.
+- `npm install --prefix /private/tmp/atlas-adoption-smoke --cache /private/tmp/npm-cache --ignore-scripts /private/tmp/ontotwin-atlas-react-0.1.0.tgz react@19.0.0 react-dom@19.0.0`: passed.
+- `node --input-type=module -e "import('@ontotwin/atlas-react')..."` from `/private/tmp/atlas-adoption-smoke`: passed and verified the public entrypoint exports.
 
 ### Final Review Retry Status
 
-Status: completed with remaining accepted findings, not clean.
+#### Run 20
+
+Command: `/Users/stas-studio/.codex/skills/autoreview/scripts/autoreview --mode local --codex-bin /Applications/Codex.app/Contents/Resources/codex --parallel-tests "npm test"`.
+
+Status: completed with an accepted packaging finding.
+
+Finding accepted:
+
+- P2: `build:lib` copied `dist/assets/*.css` into `dist/styles.css`, which made the published stylesheet export depend on ambiguous shared app/library build artifacts.
+
+Fixes applied:
+
+- `vite.lib.config.js` now emits library CSS directly as `dist/styles.css`.
+- `package.json` no longer copies CSS through a wildcard in `build:lib`.
+- The packaged worker is now inlined in `dist/index.js` so fresh Vite consumers do not need to serve an internal `node_modules` worker asset.
+- Added a main-thread synthetic data fallback if worker construction or execution fails.
+- Added HTTP adapter identifier guards and tests for missing `record_id`/`recordId` and `export_id`/`exportId`.
+- Updated public declarations so every runtime package export has a matching declaration.
+- Added the production `session_access` route to executable manifest gates, docs, and Claude Code skills.
+- Added explicit `license: "UNLICENSED"` metadata and documentation that external publication waits for the user's license/access-policy decision.
+
+Validation after Run 20 fixes:
+
+- `node --test src/adapters.test.js src/atlasManifest.test.js src/docsContract.test.js`: passed 12 tests.
+- `npm exec -- vitest run src/app.test.jsx`: passed 11 tests.
+- `npm run build:lib`: passed and produced `dist/index.js`, `dist/index.d.ts`, and `dist/styles.css` with no separate worker asset.
+- `npm pack --cache /private/tmp/npm-cache --pack-destination /private/tmp`: produced `/private/tmp/ontotwin-atlas-react-0.1.0.tgz`.
+- Fresh playground `/private/tmp/atlas-browser-smoke-20260531d` installed the tarball, passed `npm run build`, and verified public entrypoint imports for `OntologyAtlas`, `createSyntheticDemoAdapter`, `resolveCanvasActivation`, and `labelFontSize`.
+- Real Google Chrome app opened `http://127.0.0.1:5180/` from that fresh playground. Browser/Computer Use evidence showed `Ready`, 68,000,000 represented docs, FPF search selecting the FPF family, Sample Preview table rows, map-label click selecting Evidence layer, and View settings controls.
+
+#### Run 21
+
+Command: same app-bundled Codex command as Run 20.
+
+Status: completed with one accepted adapter finding.
+
+Finding accepted:
+
+- P3: `getExportStatus({})` still loaded the manifest before validating that `export_id` or `exportId` was present, so callers could see a manifest/network/auth failure before the intended request validation error.
+
+Fixes applied:
+
+- Moved `getExportStatus` required-ID validation before `loadManifest()`.
+- Strengthened the HTTP adapter regression so missing record/export identifiers reject without any fetch call.
+
+Validation after Run 21 fixes:
+
+- `node --test src/adapters.test.js src/docsContract.test.js`: passed 10 tests.
+- `npm exec -- vitest run src/app.test.jsx`: passed 11 tests.
+
+### Final Review Retry Status
+
+Status: Run 21 findings remediated, but no post-Run-21 clean autoreview has run yet.
 
 - App-bundled Codex autoreview completed Run 19 with accepted findings listed above.
+- The user imposed a 30 minute package-readiness time box after Run 19, so work shifted to fixing those findings and preparing the package for local publish/adoption validation instead of starting another long autoreview pass.
+- App-bundled Codex autoreview completed Run 20 with the accepted stylesheet packaging finding listed above.
+- App-bundled Codex autoreview completed Run 21 with the accepted export-status validation-order finding listed above.
 
 Do not claim final autoreview clean until a fresh autoreview pass completes with no accepted/actionable findings.
 

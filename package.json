@@ -4,6 +4,7 @@
   "private": false,
   "type": "module",
   "description": "OntoTwin atlas React library and synthetic adoption playground.",
+  "license": "UNLICENSED",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -34,7 +35,7 @@
     "build:app": "vite build",
     "build:lib": "vite build --config vite.lib.config.js && cp src/index.d.ts dist/index.d.ts",
     "pack:local": "npm pack --dry-run",
-    "test": "node --test src/atlasInteraction.test.js src/atlasLabels.test.js src/atlasLookup.test.js src/atlasManifest.test.js src/memberAtlas.test.js src/docsContract.test.js && vitest run src/*.test.jsx",
+    "test": "node --test src/adapters.test.js src/atlasInteraction.test.js src/atlasLabels.test.js src/atlasLookup.test.js src/atlasManifest.test.js src/memberAtlas.test.js src/docsContract.test.js && vitest run src/*.test.jsx",
     "test:docs": "node --test src/docsContract.test.js"
   },
   "peerDependencies": {

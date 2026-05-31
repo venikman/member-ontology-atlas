@@ -47,7 +47,7 @@ The library should not export production data jobs. Embedding, graph, projection
 
 ## Package Shape
 
-Use a package layout that separates the reusable library from the demo app:
+Current root-package route: this repository now exposes the reusable library from the root `package.json` as `@ontotwin/atlas-react`, while `src/app-entry.jsx` keeps the local Vite demo mount separate from the public package entrypoint. If the project later moves into a monorepo, use a package layout that separates the reusable library from the demo app:
 
 ```text
 ontotwin-atlas/
@@ -115,14 +115,7 @@ const adapter = createHttpAtlasAdapter({
 });
 
 export function App() {
-  return (
-    <OntologyAtlas
-      adapter={adapter}
-      uiPreset="workbench"
-      initialView={{ lens: "ontology", colorMode: "group" }}
-      onEvent={(event) => console.info(event.type, event)}
-    />
-  );
+  return <OntologyAtlas adapter={adapter} />;
 }
 ```
 
@@ -171,6 +164,12 @@ export interface AtlasAdapter {
   createExport(request: ExportRequest): Promise<ExportResult>;
   getExportStatus(request: ExportStatusRequest): Promise<ExportResult>;
 }
+```
+
+The corresponding production API skeleton must include a live session-access route because manifest requirement values are not current-user authorization proof:
+
+```text
+GET  /api/atlas/{atlas_version}/session-access
 ```
 
 Adapter rules:
@@ -434,7 +433,7 @@ During extraction, move `validatePublicTilePayload`, `assertPublicTilePayload`, 
 
 ## Install In A Playground
 
-Once the library package is in its own repo, Claude Code should prove adoption with a fresh Vite playground.
+Claude Code should prove adoption with a fresh Vite playground that installs the packed package and imports only public package exports.
 
 Published package path:
 
@@ -452,7 +451,7 @@ Local package path before publishing:
 npm create vite@latest ontotwin-playground -- --template react-ts
 cd ontotwin-playground
 npm install
-npm install ../ontotwin-atlas/packages/atlas-react
+npm install /absolute/path/to/ontotwin-atlas-react-0.1.0.tgz
 npm run dev
 ```
 
@@ -465,7 +464,7 @@ import { OntologyAtlas, createSyntheticDemoAdapter } from "@ontotwin/atlas-react
 const adapter = createSyntheticDemoAdapter();
 
 export default function App() {
-  return <OntologyAtlas adapter={adapter} uiPreset="workbench" />;
+  return <OntologyAtlas adapter={adapter} />;
 }
 ```
 
@@ -487,7 +486,7 @@ Create a React library package for OntoTwin Atlas.
 
 Use docs/react-library-representation-strategy.md as the source of truth.
 Do not change the production ontology to fit the demo.
-For the current publishable package, expose the root package as @ontotwin/atlas-react with a library entrypoint and app demo entrypoint kept separate.
+For the current locally packable package, expose the root package as @ontotwin/atlas-react with a library entrypoint and app demo entrypoint kept separate.
 If this later moves into a monorepo, split reusable code into packages/atlas-react and keep the current demo as examples/playground consuming the same package API.
 
 Required package API:
@@ -497,6 +496,11 @@ Required package API:
 - useAtlasSelection
 - createSyntheticDemoAdapter
 - createHttpAtlasAdapter
+- resolveCanvasActivation
+- clamp
+- hitTestLabelTargets
+- labelFontSize
+- makeLabelHitTarget
 - AtlasAdapter type
 - AtlasManifest type
 - AtlasSessionAccess type
@@ -508,6 +512,7 @@ Required package metadata:
 - `name`: `@ontotwin/atlas-react`
 - `version`: explicit package version, not inherited implicitly from the demo
 - `type`: `module`
+- `license`: explicit SPDX license, or `UNLICENSED` until the user chooses a publication license
 - `exports`: root JavaScript/types export plus `./styles.css`
 - `types`: declaration entry point
 - `files`: built JavaScript, declarations, CSS, and license/readme assets only
@@ -527,6 +532,7 @@ Required validation:
 - package build
 - playground build
 - create a fresh React playground and install the package locally
+- import `@ontotwin/atlas-react/styles.css` from the playground
 - verify the playground renders the synthetic atlas
 - verify search, label click, table drawer, and settings work
 ```

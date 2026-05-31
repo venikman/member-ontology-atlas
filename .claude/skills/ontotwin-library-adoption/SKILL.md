@@ -7,7 +7,7 @@ description: Use when Claude Code is extracting, packaging, installing, or adopt
 
 Use this project skill when the task is to turn the local OntoTwin atlas into an installable React library or adopt that library in another Claude Code workspace.
 
-Current repo state: the root package exposes a publishable `@ontotwin/atlas-react` entrypoint with package metadata, public types, style export, and local pack/build scripts. Treat fresh-playground install and browser adoption proof as required evidence before claiming external adoption complete.
+Current repo state: the root package exposes a locally packable `@ontotwin/atlas-react` entrypoint with package metadata, public types, style export, and local pack/build scripts. Treat fresh-playground install, browser adoption proof, clean post-fix autoreview, and a user-confirmed publication license as required evidence before claiming external adoption complete.
 
 Portability level: harness-specific. The package boundary and adapter checks are portable, but the invocation examples, `.claude/skills/` location, and subagent names are Claude Code project conventions.
 
@@ -15,7 +15,7 @@ Portability level: harness-specific. The package boundary and adapter checks are
 
 Before spec-sensitive work, check the active FPF runtime with `get_fpf_index_status` or the available FPF MCP equivalent. Stop and report the missing access if no FPF runtime or generated spec docs are available.
 
-Prefer the `fpf-memory-mcp` skill when available. Use available runtime tools such as `get_fpf_index_status` and `query_fpf_spec`; do not invent FPF selectors or canonical wording from memory.
+Prefer the local `fpf-memory-mcp` skill when that skill is explicitly part of the task, and use the current FPF Reference runtime label `fpf_reference` for spec lookup. Use available runtime tools such as `get_fpf_index_status` and `query_fpf_spec`; do not invent FPF selectors or canonical wording from memory.
 
 Use these FPF selectors as the minimum frame:
 
@@ -36,6 +36,12 @@ Read these before editing:
 - `docs/adoption-decision-framework.md`
 - `docs/claude-code-subagent-interest-model.md`
 - `docs/atlas-configuration-boundaries.md`
+- `package.json`
+- `vite.lib.config.js`
+- `src/index.js`
+- `src/index.d.ts`
+- `src/library.jsx`
+- `src/adapters.js`
 - `src/atlasManifest.js`, `src/atlasLookup.js`, `src/atlasInteraction.js`, `src/atlasLabels.js`, and `src/main.jsx`
 
 ## Claim Scope
@@ -62,7 +68,7 @@ Default boundaries:
 - Public tiles use render-safe fields only.
 - Counts must declare source and disclosure handling.
 - Production manifests bind disclosure, auth, authorization, audit, cache, retention, source-field mapping, public tile schema, and deployment gates as schema fields, not prose-only assumptions.
-- The package surface must be represented by package metadata, not only source files. The package `package.json` must declare `name`, `version`, `type`, `exports`, `types`, `files`, React peer dependencies, build scripts, and a CSS subpath export for `./styles.css`.
+- The package surface must be represented by package metadata, not only source files. The package `package.json` must declare `name`, `version`, `type`, `license`, `exports`, `types`, `files`, React peer dependencies, build scripts, and a CSS subpath export for `./styles.css`.
 
 ## Claude Code Route
 
@@ -93,7 +99,12 @@ export {
   useAtlasController,
   useAtlasSelection,
   createSyntheticDemoAdapter,
-  createHttpAtlasAdapter
+  createHttpAtlasAdapter,
+  resolveCanvasActivation,
+  clamp,
+  hitTestLabelTargets,
+  labelFontSize,
+  makeLabelHitTarget
 };
 
 export type {
@@ -118,7 +129,10 @@ export type {
   ExportStatusRequest,
   ExportResult,
   SelectionTarget,
-  CountSource
+  CountSource,
+  Point2D,
+  LabelHitTarget,
+  CanvasActivation
 };
 ```
 
@@ -137,7 +151,7 @@ import { OntologyAtlas, createSyntheticDemoAdapter } from "@ontotwin/atlas-react
 const adapter = createSyntheticDemoAdapter();
 
 export default function App() {
-  return <OntologyAtlas adapter={adapter} uiPreset="workbench" />;
+  return <OntologyAtlas adapter={adapter} />;
 }
 ```
 
@@ -153,13 +167,7 @@ const adapter = createHttpAtlasAdapter({
 });
 
 export function App() {
-  return (
-    <OntologyAtlas
-      adapter={adapter}
-      uiPreset="workbench"
-      initialView={{ lens: "ontology", colorMode: "group" }}
-    />
-  );
+  return <OntologyAtlas adapter={adapter} />;
 }
 ```
 
@@ -180,6 +188,7 @@ The work is not done until current evidence proves:
 - The extracted package build passes, and the fresh playground build passes while importing only public package exports.
 - `npm test` and the relevant package/playground build commands pass in the changed workspace. A root Vite demo build alone is not enough after package extraction.
 - Autoreview reports no accepted/actionable findings after non-trivial edits.
+- Publication metadata includes `license`, and external publishing waits for the user's explicit license and access-policy decision.
 
 ## Claude Code Prompt Example
 

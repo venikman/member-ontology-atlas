@@ -153,9 +153,12 @@ GET  /api/atlas/{atlas_version}/records/{record_id}
 POST /api/atlas/{atlas_version}/records:batch
 POST /api/atlas/{atlas_version}/table
 POST /api/atlas/{atlas_version}/lasso
+GET  /api/atlas/{atlas_version}/session-access
 POST /api/atlas/{atlas_version}/exports
 GET  /api/atlas/{atlas_version}/exports/{export_id}
 ```
+
+`GET /session-access` returns the current viewer's live `AtlasSessionAccess` state. It is separate from the manifest because manifest access-control values describe requirements, not current-user authorization.
 
 Public point tiles should contain only render-safe fields: tile-local opaque ID, coordinates, opaque style token, opaque group token, optional opaque label token, and privacy-filtered aggregate count fields. Source group IDs, source label IDs, canonical record IDs, display IDs, member IDs, document text, protected metadata, embeddings, and rich details belong behind secured detail/table APIs. If an internal deployment intentionally includes canonical IDs or source group/label IDs in tiles, the manifest must mark the tile service as authenticated internal data, declare the access-control boundary, and record the privacy approval.
 

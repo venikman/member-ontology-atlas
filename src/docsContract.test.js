@@ -49,7 +49,20 @@ test("Claude Code adoption skills keep FPF and review gates explicit", () => {
   const adoptionSkill = readProjectFile(".claude/skills/ontotwin-library-adoption/SKILL.md");
   assertIncludesAll(
     adoptionSkill,
-    ["root package exposes a publishable `@ontotwin/atlas-react` entrypoint", "exports", "types", "files", "peer dependencies", "./styles.css", "AtlasSessionAccess", "ExportStatusRequest"],
+    [
+      "root package exposes a locally packable `@ontotwin/atlas-react` entrypoint",
+      "package.json",
+      "src/index.d.ts",
+      "exports",
+      "types",
+      "license",
+      "files",
+      "peer dependencies",
+      "./styles.css",
+      "AtlasSessionAccess",
+      "ExportStatusRequest",
+      "resolveCanvasActivation"
+    ],
     "library adoption skill"
   );
 });
@@ -150,10 +163,13 @@ test("library strategy keeps package metadata and fresh-playground proof mandato
       "`exports`: root JavaScript/types export plus `./styles.css`",
       "`types`: declaration entry point",
       "`files`: built JavaScript, declarations, CSS, and license/readme assets only",
+      "`license`: explicit SPDX license, or `UNLICENSED`",
+      "GET  /api/atlas/{atlas_version}/session-access",
       "`peerDependencies`: `react` and `react-dom`",
       "createExport(request: ExportRequest): Promise<ExportResult>",
       "getSessionAccess(): Promise<AtlasSessionAccess>",
       "getExportStatus(request: ExportStatusRequest): Promise<ExportResult>",
+      "resolveCanvasActivation",
       "must implement both `createExport` and `getExportStatus` when it claims workbench readiness",
       "family, topic, subtopic, cohort, record",
       "package build",
@@ -164,7 +180,12 @@ test("library strategy keeps package metadata and fresh-playground proof mandato
   );
   assertIncludesAll(
     adapterContract,
-    ["getSessionAccess(): Promise<AtlasSessionAccess>", "getExportStatus(request): Promise<ExportResult>", "\"disclosure_policy_id\": \"public_policy_handle\""],
+    [
+      "getSessionAccess(): Promise<AtlasSessionAccess>",
+      "GET  /api/atlas/{atlas_version}/session-access",
+      "getExportStatus(request): Promise<ExportResult>",
+      "\"disclosure_policy_id\": \"public_policy_handle\""
+    ],
     "atlas adapter contract"
   );
   assert.ok(!adapterContract.includes("\"disclosure_policy_id\": \"job_supplied_policy\""), "adapter contract must not use validator-rejected policy sentinels in count examples");
@@ -175,6 +196,7 @@ test("default validation path names the documentation contract explicitly", () =
 
   assert.equal(packageJson.name, "@ontotwin/atlas-react");
   assert.equal(packageJson.private, false);
+  assert.equal(packageJson.license, "UNLICENSED");
   assert.deepEqual(packageJson.exports["."], {
     types: "./dist/index.d.ts",
     import: "./dist/index.js"
@@ -184,14 +206,43 @@ test("default validation path names the documentation contract explicitly", () =
   assert.ok(packageJson.peerDependencies.react, "react must be a peer dependency");
   assert.ok(packageJson.peerDependencies["react-dom"], "react-dom must be a peer dependency");
   assert.match(packageJson.scripts["build:lib"], /vite build --config vite\.lib\.config\.js/u);
+  assert.ok(!packageJson.scripts["build:lib"].includes("dist/assets/*.css"), "library build must not assume a wildcard CSS copy");
   assert.match(packageJson.scripts["pack:local"], /npm pack --dry-run/u);
   assert.match(packageJson.scripts.test, /src\/docsContract\.test\.js/u);
   assert.equal(packageJson.scripts["test:docs"], "node --test src/docsContract.test.js");
 });
 
+test("public declaration file names runtime package exports", () => {
+  const entrypoint = readProjectFile("src/index.js");
+  const declarations = readProjectFile("src/index.d.ts");
+  const publicHelpers = [
+    "resolveCanvasActivation",
+    "clamp",
+    "hitTestLabelTargets",
+    "labelFontSize",
+    "makeLabelHitTarget"
+  ];
+
+  publicHelpers.forEach((helper) => {
+    assert.ok(entrypoint.includes(helper), `runtime entrypoint must export ${helper}`);
+    assert.ok(declarations.includes(`function ${helper}`), `declaration entrypoint must declare ${helper}`);
+  });
+  assertIncludesAll(
+    declarations,
+    [
+      "export type RecordRequest = { record_id: string",
+      "export type ExportStatusRequest = { export_id: string",
+      "export type LabelHitTarget",
+      "export type CanvasActivation"
+    ],
+    "public declaration file"
+  );
+});
+
 test("readiness evidence test-count claims match checked-in tests", () => {
   const packageJson = JSON.parse(readProjectFile("package.json"));
   const nodeTestFiles = [
+    "src/adapters.test.js",
     "src/atlasInteraction.test.js",
     "src/atlasLabels.test.js",
     "src/atlasLookup.test.js",

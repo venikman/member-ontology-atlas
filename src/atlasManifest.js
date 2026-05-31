@@ -661,6 +661,7 @@ export function buildAtlasManifest({
       records: null,
       table: null,
       lasso: null,
+      session_access: "local_synthetic_session_access",
       exports: "local_synthetic_manifest_download"
     },
     sourceKind: "synthetic-demo",

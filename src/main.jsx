@@ -7,6 +7,7 @@ import {
   clusterIndexForGroupId,
   familyForGroupId,
   formatInteger,
+  generateAtlasData,
   groupIdForClusterIndex,
   hash01,
   makeMemberRecord,
@@ -17,6 +18,7 @@ import { resolveAtlasLookup } from "./atlasLookup.js";
 import { buildAtlasManifest } from "./atlasManifest.js";
 import { resolveCanvasActivation } from "./atlasInteraction.js";
 import { clamp, hitTestLabelTargets, labelFontSize, makeLabelHitTarget } from "./atlasLabels.js";
+import AtlasDataWorker from "./atlasData.worker.js?worker&inline";
 import "./styles.css";
 
 const OVERVIEW_POINT_BUDGET = 750_000;
@@ -1111,8 +1113,8 @@ export function protectedWorkflowStateForManifest(manifest, sessionAccess = null
     requiredSearchTargets.every((target) => manifest.search.production_target_contract.includes(target));
   const apiRoutesOk =
     isSyntheticManifest
-      ? isResolvedGovernanceValue(manifest?.api?.exports)
-      : ["tiles", "search", "records", "table", "lasso", "exports"].every((route) =>
+      ? isResolvedGovernanceValue(manifest?.api?.session_access) && isResolvedGovernanceValue(manifest?.api?.exports)
+      : ["tiles", "search", "records", "table", "lasso", "session_access", "exports"].every((route) =>
           isResolvedGovernanceValue(manifest?.api?.[route])
         );
   const groupConfigOk =
@@ -2925,7 +2927,26 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
-    const worker = new Worker(new URL("./atlasData.worker.js", import.meta.url), { type: "module" });
+    let worker = null;
+    const loadOnMainThread = () => {
+      if (cancelled) {
+        return;
+      }
+      try {
+        setData(generateAtlasData());
+        setStatus("Ready");
+      } catch {
+        setStatus("Atlas worker failed");
+      }
+    };
+    try {
+      worker = new AtlasDataWorker();
+    } catch {
+      loadOnMainThread();
+      return () => {
+        cancelled = true;
+      };
+    }
     worker.onmessage = (event) => {
       if (!cancelled && event.data?.type === "ready") {
         setData(event.data.data);
@@ -2935,13 +2956,13 @@ export function App() {
     };
     worker.onerror = () => {
       if (!cancelled) {
-        setStatus("Atlas worker failed");
+        loadOnMainThread();
       }
       worker.terminate();
     };
     return () => {
       cancelled = true;
-      worker.terminate();
+      worker?.terminate();
     };
   }, []);
 

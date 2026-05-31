@@ -107,6 +107,7 @@ Retention period fields are client-safe public policy handles, not server-only r
     "records": "/api/atlas/atlas_2026_05_31/records",
     "table": "/api/atlas/atlas_2026_05_31/table",
     "lasso": "/api/atlas/atlas_2026_05_31/lasso",
+    "session_access": "/api/atlas/atlas_2026_05_31/session-access",
     "exports": "/api/atlas/atlas_2026_05_31/exports"
   },
   "access_control": {

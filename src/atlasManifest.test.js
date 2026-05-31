@@ -37,6 +37,7 @@ test("atlas manifest declares synthetic demo provenance and production boundary"
   assert.deepEqual(manifest.search.production_target_contract, ["record", "group", "region", "multi_region", "none"]);
   assert.equal(manifest.search.identifier_first, true);
   assert.equal(manifest.api.search, null);
+  assert.equal(manifest.api.session_access, "local_synthetic_session_access");
   assert.equal(manifest.api.exports, "local_synthetic_manifest_download");
   assert.equal(manifest.counts.documents.source, "estimated");
   assert.equal(manifest.counts.documents.method, "configured-corpus-count-estimate");
