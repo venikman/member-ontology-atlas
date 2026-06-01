@@ -790,6 +790,9 @@ function AtlasCommandBar({
   const branding = useAtlasBranding();
   const brandName = branding?.name ?? "OntoTwin";
   const searchPlaceholder = branding?.searchPlaceholder ?? "Document/member ID, topic, or family";
+  // Keep the accessible name in sync with the (possibly branded) placeholder so
+  // white-labeled consumers don't expose the default label to screen readers.
+  const searchLabel = branding?.searchPlaceholder ?? "Search by document/member ID, topic, or family";
   const searchHint = branding?.searchHint ?? "Examples: MBR-0000042, Social drivers, FPF";
   return (
     <section className="atlas-command" aria-label="Atlas finder">
@@ -804,7 +807,7 @@ function AtlasCommandBar({
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder={searchPlaceholder}
-            aria-label="Search by document/member ID, topic, or family"
+            aria-label={searchLabel}
           />
           <button type="submit" title="Search map">
             <Icon name="search" />
