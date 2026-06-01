@@ -62,6 +62,14 @@ export function AtlasProvider({ adapter = null, sessionAccess = null, branding =
     }
   }, [sessionAccess]);
 
+  // When the adapter identity changes, drop the previous adapter's manifest so a
+  // new adapter is never paired with the prior adapter's manifest while its own
+  // is still loading (downstream gates wait for a fresh manifest before mapping
+  // the new adapter's tiles). No-op on first mount (manifest already null).
+  useEffect(() => {
+    setManifest(null);
+  }, [adapter]);
+
   // Consume the adapter: load the manifest and (unless the caller supplied one)
   // the live session access, so the default UI is actually driven by the adapter
   // instead of silently ignoring it.

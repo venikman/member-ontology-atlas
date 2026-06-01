@@ -83,30 +83,26 @@ branding={{
 }}
 ```
 
-## 4. Show your data (synthetic → real)
+## 4. Show your data (real points in the workbench)
 
-The synthetic adapter renders a **self-contained demo**: the point geometry, the
-legend, the region labels, and the visible search result all come from the
-library's built-in synthetic taxonomy (`ONTOLOGY_CLUSTERS` + an internal
-manifest). Be precise about what swapping the adapter changes **today** vs. what
-still needs work — do not promise a no-code taxonomy rebrand.
+When you supply a **non-synthetic** manifest (any `sourceKind` other than `"synthetic-demo"`) and a `loadPointTile()` that returns render-safe points, the default `workbench` preset renders **your** data — point coordinates, colors, legend, region labels, region anchors/zoom, family filters, and counts all come from your manifest groups + tiles. No UI code is required; the library normalizes input shape and coordinate scale for you. The synthetic demo adapter keeps `sourceKind: "synthetic-demo"`, so the path is chosen automatically.
 
-**What an adapter drives today (no UI code changes):**
-- Governance from `loadManifest()` — whether counts, lasso, table, and export are enabled, plus the disclosure/privacy policy applied (fail-closed without a `disclosure_policy_id`).
-- Live auth/authorization gating from `getSessionAccess()`.
-- `search(query)` is invoked through the controller and surfaced via `onEvent`, so you can observe/route queries.
+**What you provide:**
+- `loadManifest()` → a manifest with `sourceKind` (not `"synthetic-demo"`) and `groups`. Point-level groups (e.g. `kind: "topic"`) each need a `group_id`; `label`, `color`, `family`, and `search_terms` are optional (sensible fallbacks apply). Optional `labels[]` supply short map labels; optional `counts.corpus` scales totals. If your **public render-safe** tiles reference groups by an opaque `group_token` (source IDs forbidden in public tiles), declare each group's matching `group_token` on the manifest group so tile points map to the right cluster.
+- `loadPointTile()` → `{ points: [...] }` (or a bare array). Each point needs a coordinate and a group:
+  - coordinate: `{ x, y }`, `[x, y]`, or `{ lng, lat }`;
+  - group: `group_token` / `group_id` / `group` / `cluster` (matched to a manifest group), or a numeric `cluster` index; an unmatched token falls back to the first group;
+  - optional: `acuity` / `continuity` (0–100) drive those color modes + density filters; `docIndex` for stable identity.
+- Coordinates may be in **any** scale — the library rescales them into its world span so the camera, zoom, and hit-testing stay tuned.
 
-**What an adapter does NOT yet drive (don't promise these as a no-code swap):**
-- The legend, region labels, colors, and on-screen point coordinates render from the built-in synthetic taxonomy, **not** from your manifest's `groups`/`labels`.
-- The visible search result resolves locally against the internal manifest; the adapter's `search()` return value is not yet rendered.
+**Still synthetic / local in this version (documented follow-ups):**
+- Record **detail**: the sidecar preview and table rows synthesize demo records; wiring `getRecord` / `getTable` into those surfaces is the next step for real record content.
+- **Semantic search**: the finder routes `query` through `adapter.search()` and emits it, but renders results from the local manifest lookup.
+- **Alternate lenses** (claims / coverage / work / fpf): adapter data renders the base projection in every lens; the lens reprojection math is synthetic-semantic.
 
-**To actually show your taxonomy / points, pick one:**
-- **Headless preset (available now):** `uiPreset="headless"` with `AtlasProvider` + the hooks (`useAtlasController`, `useAtlasSelection`, `useAtlasManifest`, `useAtlasAdapter`) and render your own legend / search / list around your adapter.
-- **Upstream wiring (library-core change to request):** make the default workbench consume the manifest for legend/labels, render `search()` results, and draw points from `loadPointTile()`. Once that lands, an adapter swap rebrands and renders real data without consumer-side UI work.
+White-labeling regardless: the `branding` prop relabels the wordmark and the search hint / placeholder / accessible name.
 
-White-labeling that *does* work today regardless: the `branding` prop relabels the wordmark, the search hint/placeholder, and the search field's accessible name.
-
-Use these adapter factories as the integration surface:
+Adapter factories / contract:
 
 - `createHttpAtlasAdapter({ baseUrl, atlasVersion })` if you expose the atlas API family (`manifest`, `tiles`, `search`, `records`, `table`, `lasso`, `exports`, `session-access`), **or**
 - a custom object implementing the `AtlasAdapter` interface (see `index.d.ts`).

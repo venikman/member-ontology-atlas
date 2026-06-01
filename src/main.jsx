@@ -12,14 +12,16 @@ import {
   hash01,
   makeMemberRecord,
   makeSampleMemberRecord,
-  projectMemberCoordinates
+  projectMemberCoordinates,
+  resolveAtlasClusters,
+  buildAtlasDataFromPoints
 } from "./memberAtlas.js";
 import { resolveAtlasLookup } from "./atlasLookup.js";
 import { buildAtlasManifest } from "./atlasManifest.js";
 import { resolveCanvasActivation } from "./atlasInteraction.js";
 import { clamp, hitTestLabelTargets, labelFontSize, makeLabelHitTarget } from "./atlasLabels.js";
 import AtlasDataWorker from "./atlasData.worker.js?worker&inline";
-import { useAtlasBranding, useAtlasController, useAtlasManifest, useAtlasSessionAccess } from "./atlasContext.js";
+import { useAtlasAdapter, useAtlasBranding, useAtlasController, useAtlasManifest, useAtlasSessionAccess } from "./atlasContext.js";
 import "./styles.css";
 
 const OVERVIEW_POINT_BUDGET = 750_000;
@@ -123,8 +125,17 @@ function easeOutCubic(value) {
   return 1 - Math.pow(1 - value, 3);
 }
 
-function clusterAnchorForView(index, viewMode = "ontology") {
-  const cluster = ONTOLOGY_CLUSTERS[index];
+function clusterAnchorForView(index, viewMode = "ontology", clusters = ONTOLOGY_CLUSTERS) {
+  const cluster = clusters[index];
+  if (!cluster) {
+    return { x: 0, y: 0 };
+  }
+  // Adapter-resolved clusters carry real centroid anchors already in world
+  // space and do not follow the synthetic family/key lens model, so use the
+  // centroid directly (no inward pull) and keep reprojection as identity.
+  if (clusters !== ONTOLOGY_CLUSTERS) {
+    return { x: cluster.cx, y: cluster.cy };
+  }
   return projectMemberCoordinates(
     {
       x: cluster.cx * 0.78,
@@ -137,8 +148,8 @@ function clusterAnchorForView(index, viewMode = "ontology") {
   );
 }
 
-function cameraForCluster(index, viewMode = "ontology") {
-  return { ...clusterAnchorForView(index, viewMode), zoom: 2.75 };
+function cameraForCluster(index, viewMode = "ontology", clusters = ONTOLOGY_CLUSTERS) {
+  return { ...clusterAnchorForView(index, viewMode, clusters), zoom: 2.75 };
 }
 
 function familyCameraFromExtents(family, minX, maxX, minY, maxY) {
@@ -234,6 +245,13 @@ function screenToWorld(point, transform, camera) {
 }
 
 function projectPoint(data, index, viewMode) {
+  // Adapter data is already in world space and carries no synthetic lens
+  // semantics, so reproject to identity. Non-ontology lenses must not index the
+  // synthetic cluster table with adapter cluster indices (which can exceed the
+  // synthetic taxonomy length and would otherwise throw).
+  if (data.source === "adapter") {
+    return { x: data.x[index], y: data.y[index] };
+  }
   return projectMemberCoordinates(
     {
       x: data.x[index],
@@ -247,7 +265,7 @@ function projectPoint(data, index, viewMode) {
 }
 
 function colorForPoint(data, index, colorMode) {
-  const cluster = ONTOLOGY_CLUSTERS[data.cluster[index]];
+  const cluster = (data.clusters ?? ONTOLOGY_CLUSTERS)[data.cluster[index]];
   if (colorMode === "family") {
     return FAMILY_COLORS[cluster.family] ?? cluster.color;
   }
@@ -346,7 +364,7 @@ function countMatchingMembers(data, options) {
     if (activeCluster !== null && data.cluster[index] !== activeCluster) {
       return;
     }
-    if (activeFamily !== null && ONTOLOGY_CLUSTERS[data.cluster[index]].family !== activeFamily) {
+    if (activeFamily !== null && (data.clusters ?? ONTOLOGY_CLUSTERS)[data.cluster[index]].family !== activeFamily) {
       return;
     }
     if (!matchesFilter(data, index, activeFilter)) {
@@ -589,7 +607,7 @@ function sampleMemberRows(data, options) {
     if (options.activeCluster !== null && data.cluster[index] !== options.activeCluster) {
       return;
     }
-    if (options.activeFamily !== null && ONTOLOGY_CLUSTERS[data.cluster[index]].family !== options.activeFamily) {
+    if (options.activeFamily !== null && (data.clusters ?? ONTOLOGY_CLUSTERS)[data.cluster[index]].family !== options.activeFamily) {
       return;
     }
     if (!matchesFilter(data, index, options.activeFilter)) {
@@ -1435,7 +1453,7 @@ function AtlasSidecar({
   onSelectionToolsOpenChange,
   onLayerMapOpenChange
 }) {
-  const cluster = activeCluster !== null ? ONTOLOGY_CLUSTERS[activeCluster] : null;
+  const cluster = activeCluster !== null ? (data?.clusters ?? ONTOLOGY_CLUSTERS)[activeCluster] : null;
   const filter = getFilterPreset(activeFilter);
   const title = selected?.id ?? (lassoBounds ? "Lasso cohort" : cluster?.label ?? activeFamily ?? filter?.label ?? null);
   const selectionRegionId = `${panelId}-selection-content`;
@@ -1917,7 +1935,7 @@ function drawTopicLabel(ctx, clusterIndex, label, screen, cameraZoom) {
   const target = makeLabelHitTarget({
     clusterIndex,
     groupId: groupIdForClusterIndex(clusterIndex),
-    labelId: `label:${ONTOLOGY_CLUSTERS[clusterIndex].key}`,
+    labelId: `label:${ONTOLOGY_CLUSTERS[clusterIndex]?.key ?? clusterIndex}`,
     label,
     screen,
     cameraZoom,
@@ -1940,7 +1958,7 @@ function indexesForSelection(data, activeCluster, activeFamily) {
 function isRenderableIndex(data, index, options) {
   const { active, family, filterKey, lassoBounds, mode, selectedIndex } = options;
   const clusterIndex = data.cluster[index];
-  const clusterFamily = ONTOLOGY_CLUSTERS[clusterIndex].family;
+  const clusterFamily = (data.clusters ?? ONTOLOGY_CLUSTERS)[clusterIndex].family;
   if (active !== null && clusterIndex !== active && index !== selectedIndex) {
     return false;
   }
@@ -2245,6 +2263,13 @@ function AtlasCanvas({
     [onZoomChange]
   );
 
+  // Invalidate the cached offscreen point layer whenever the dataset changes
+  // (e.g. synthetic -> adapter), so a draw with unchanged lens/filter settings
+  // never reuses the previous dataset's layer.
+  useEffect(() => {
+    layerCacheRef.current = null;
+  }, [data]);
+
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
@@ -2319,14 +2344,14 @@ function AtlasCanvas({
     ctx.globalAlpha = 1;
     const nextLabelTargets = [];
     if (stateRef.current.labelsVisible) {
-      ONTOLOGY_CLUSTERS.forEach((cluster, index) => {
+      (data.clusters ?? ONTOLOGY_CLUSTERS).forEach((cluster, index) => {
         if (active !== null && active !== index) {
           return;
         }
         if (family !== null && cluster.family !== family) {
           return;
         }
-        const screen = worldToScreen(clusterAnchorForView(index, mode), transform, camera);
+        const screen = worldToScreen(clusterAnchorForView(index, mode, data.clusters ?? ONTOLOGY_CLUSTERS), transform, camera);
         if (screen.x < -120 || screen.x > transform.width + 120 || screen.y < 44 || screen.y > transform.height + 80) {
           return;
         }
@@ -2828,13 +2853,13 @@ function AtlasCanvas({
               return;
             }
             const nextCluster = Number(event.target.value);
-            if (Number.isInteger(nextCluster) && nextCluster >= 0 && nextCluster < ONTOLOGY_CLUSTERS.length) {
+            if (Number.isInteger(nextCluster) && nextCluster >= 0 && nextCluster < (data?.clusters ?? ONTOLOGY_CLUSTERS).length) {
               onClusterLabel(groupIdForClusterIndex(nextCluster), "map label", nextCluster);
             }
           }}
         >
           <option value="">Select region label</option>
-          {ONTOLOGY_CLUSTERS.map((cluster, index) => (
+          {(data?.clusters ?? ONTOLOGY_CLUSTERS).map((cluster, index) => (
             <option key={cluster.key} value={index}>
               {cluster.label}
             </option>
@@ -2932,17 +2957,94 @@ export function App({ initialView = null } = {}) {
   // Each hook fails closed to null when the demo runs standalone, so this shell
   // behaves identically with or without a provider.
   const atlasController = useAtlasController();
+  const contextAdapter = useAtlasAdapter();
   const contextManifest = useAtlasManifest();
   const contextSessionAccess = useAtlasSessionAccess();
   const initialViewRef = useRef(false);
+  const dataRef = useRef(null);
+  // Cluster/group descriptors that drive colors, legend, labels and anchors.
+  // Adapter data attaches its resolved descriptors to the SoA; the synthetic
+  // path has none, so this falls back to the built-in constant unchanged.
+  const resolvedClusters = data?.clusters ?? ONTOLOGY_CLUSTERS;
 
   const clearHoverState = () => {
     setHover(null);
     setHoverPoint(null);
   };
 
+  // Mirror the loaded dataset into a ref so the loader can tell whether data has
+  // actually arrived, without depending on `data` (which would re-run the loader).
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
+
   useEffect(() => {
     let cancelled = false;
+    // Adapter-backed data path: when a real (non-synthetic) adapter + manifest
+    // are present, render the adapter's render-safe points instead of the
+    // built-in synthetic sample. Schema/coordinate normalization lives in
+    // buildAtlasDataFromPoints.
+    const useAdapterData =
+      contextAdapter &&
+      contextManifest &&
+      contextManifest.sourceKind !== "synthetic-demo" &&
+      typeof contextAdapter.loadPointTile === "function";
+    if (useAdapterData) {
+      setStatus("Loading atlas data");
+      Promise.resolve(contextAdapter.loadPointTile({ z: 0, x: 0, y: 0 }))
+        .then((payload) => {
+          if (cancelled) {
+            return;
+          }
+          const clusters = resolveAtlasClusters(contextManifest);
+          const rawList = Array.isArray(payload)
+            ? payload
+            : payload?.points ?? payload?.data ?? payload?.features ?? [];
+          // Normalize GeoJSON-style features (coordinates under `geometry`,
+          // attributes under `properties`) into the flat render-safe point shape
+          // buildAtlasDataFromPoints expects; non-feature entries pass through.
+          const points = (Array.isArray(rawList) ? rawList : []).map((entry) =>
+            entry && entry.geometry && Array.isArray(entry.geometry.coordinates)
+              ? { ...(entry.properties ?? {}), x: entry.geometry.coordinates[0], y: entry.geometry.coordinates[1] }
+              : entry
+          );
+          const corpusCount =
+            Number(
+              contextManifest?.counts?.corpus ??
+                contextManifest?.counts?.total ??
+                contextManifest?.corpusCount
+            ) || points.length;
+          setData(buildAtlasDataFromPoints(points, { clusters, corpusCount }));
+          setStatus(points.length ? "Ready" : "Adapter returned no points");
+        })
+        .catch(() => {
+          if (!cancelled) {
+            // Fail closed: clear any data (e.g. synthetic data loaded before an
+            // adapter was attached) so a failed production tile load never leaves
+            // stale demo points rendered under the production adapter shell.
+            setData(null);
+            setStatus("Atlas adapter data failed");
+          }
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    // If an adapter is present, wait for its manifest before falling back to the
+    // synthetic worker, so a real-adapter consumer never spins up (and discards)
+    // the heavy synthetic sample.
+    if (contextAdapter && !contextManifest) {
+      return undefined;
+    }
+
+    // Synthetic demo path. Load only while no data is present yet, so a re-run
+    // (when the manifest resolves) never restarts a completed load — yet a worker
+    // terminated before it posted can still be retried (dataRef stays null until
+    // data actually arrives).
+    if (dataRef.current) {
+      return undefined;
+    }
     let worker = null;
     const loadOnMainThread = () => {
       if (cancelled) {
@@ -2980,7 +3082,7 @@ export function App({ initialView = null } = {}) {
       cancelled = true;
       worker?.terminate();
     };
-  }, []);
+  }, [contextAdapter, contextManifest]);
 
   const applyCluster = (index, basis = "map label") => {
     setActiveCluster(index);
@@ -2994,11 +3096,21 @@ export function App({ initialView = null } = {}) {
     setPinnedMembers([]);
     clearHoverState();
     setSelectionTool("explore");
-    setCameraIntent({ ...cameraForCluster(index, viewMode), nonce: Date.now() });
-    setStatus(`${ONTOLOGY_CLUSTERS[index].label} selected`);
+    setCameraIntent({ ...cameraForCluster(index, viewMode, resolvedClusters), nonce: Date.now() });
+    setStatus(`${(resolvedClusters[index] ?? ONTOLOGY_CLUSTERS[index])?.label ?? "Region"} selected`);
   };
 
   const applyGroupTarget = (groupId, basis = "map label", fallbackClusterIndex = null) => {
+    // Resolve against the active (possibly adapter) cluster set first, so a
+    // production group id maps to its real index rather than a coincidental
+    // synthetic one; fall back to the synthetic helper for the demo.
+    const resolvedIndex = resolvedClusters.findIndex(
+      (cluster) => cluster.groupId === groupId || cluster.key === groupId || `topic:${cluster.key}` === groupId
+    );
+    if (resolvedIndex >= 0) {
+      applyCluster(resolvedIndex, basis);
+      return true;
+    }
     const clusterIndex = clusterIndexForGroupId(groupId);
     if (clusterIndex !== null) {
       applyCluster(clusterIndex, basis);
@@ -3268,7 +3380,7 @@ export function App({ initialView = null } = {}) {
       const cameraPoint = hasSamplePoint ? projectPoint(data, sampleIndex, nextViewMode) : recordProjection(selected, nextViewMode);
       setCameraIntent({ x: cameraPoint.x, y: cameraPoint.y, zoom: 12, nonce: Date.now() });
     } else if (activeCluster !== null) {
-      setCameraIntent({ ...cameraForCluster(activeCluster, nextViewMode), nonce: Date.now() });
+      setCameraIntent({ ...cameraForCluster(activeCluster, nextViewMode, resolvedClusters), nonce: Date.now() });
     } else if (activeFamily !== null) {
       setCameraIntent({ ...cameraForFamily(activeFamily, nextViewMode, data), nonce: Date.now() });
     }
@@ -3336,7 +3448,7 @@ export function App({ initialView = null } = {}) {
       return Number(data.clusterCorpusCounts?.[activeCluster] ?? data.clusterCounts[activeCluster] ?? 0);
     }
     if (activeFamily !== null) {
-      return ONTOLOGY_CLUSTERS.reduce(
+      return resolvedClusters.reduce(
         (sum, cluster, index) =>
           sum + (cluster.family === activeFamily ? Number(data.clusterCorpusCounts?.[index] ?? data.clusterCounts[index]) : 0),
         0
@@ -3380,7 +3492,7 @@ export function App({ initialView = null } = {}) {
       buildAtlasManifest({
         data,
         selected,
-        activeCluster: activeCluster !== null ? ONTOLOGY_CLUSTERS[activeCluster].key : null,
+        activeCluster: activeCluster !== null ? (resolvedClusters[activeCluster] ?? ONTOLOGY_CLUSTERS[activeCluster])?.key ?? null : null,
         activeFamily,
         activeFilter: activeFilter ?? null,
         lassoBounds,

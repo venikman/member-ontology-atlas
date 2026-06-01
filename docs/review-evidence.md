@@ -640,6 +640,17 @@ Validation after issue-resolution fixes:
 - `npm test`: passed 33 Node tests and 16 Vitest tests.
 - `npm run build`: passed app and library builds.
 
+### Continuation Round: Workbench Adapter Data Wiring
+
+Date: 2026-06-01.
+
+Wired the `workbench` preset to render real adapter data. A schema-tolerant `resolveAtlasClusters` + `buildAtlasDataFromPoints` (in `src/memberAtlas.js`) assemble the renderer struct-of-arrays from arbitrary render-safe points and manifest groups; the default workbench now sources point coordinates, colors, legend, region labels, anchors, and counts from the adapter, with the synthetic generator unchanged as the fallback. Covered by `src/atlasDataset.test.js` and the `src/adapterWorkbench.test.jsx` render proof.
+
+Validation after workbench adapter wiring:
+
+- `npm test`: passed 42 Node tests and 18 Vitest tests.
+- `npm run build`: passed app and library builds.
+
 ### Pending Subagents
 
 No continuation subagents are currently pending.
