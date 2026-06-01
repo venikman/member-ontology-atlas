@@ -2,6 +2,7 @@ export {
   OntologyAtlas,
   AtlasProvider,
   useAtlasAdapter,
+  useAtlasBranding,
   useAtlasController,
   useAtlasManifest,
   useAtlasSelection,

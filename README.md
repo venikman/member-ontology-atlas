@@ -81,7 +81,78 @@ createRoot(document.getElementById("root")).render(
 );
 ```
 
-The current package surface includes `OntologyAtlas`, `AtlasProvider`, `useAtlasController`, `useAtlasSelection`, `createSyntheticDemoAdapter`, `createHttpAtlasAdapter`, interaction and label helpers, the manifest/tile/count validators, and public adapter helper types in `dist/index.d.ts`.
+The current package surface includes `OntologyAtlas`, `AtlasProvider`, `useAtlasController`, `useAtlasSelection`, `useAtlasBranding`, `createSyntheticDemoAdapter`, `createHttpAtlasAdapter`, interaction and label helpers, the manifest/tile/count validators, and public adapter helper types in `dist/index.d.ts`.
+
+### White-labeling
+
+The atlas is brand-neutral. Pass `branding` to relabel the wordmark, search hint, and placeholder without forking the package (defaults keep the `OntoTwin` wordmark):
+
+```js
+<OntologyAtlas
+  adapter={adapter}
+  branding={{ name: "Acme Atlas", searchHint: "Try: extraction ID, data point, domain" }}
+/>
+```
+
+### Use in Next.js (App Router)
+
+`OntologyAtlas` is a client-only component (Canvas 2D + an inlined Web Worker), so it must not server-render. The package already ships a `"use client"` banner at the top of `dist/index.js`; in the App Router, also load it through `next/dynamic` with `ssr: false`. Built for Next.js 16 (Turbopack default) + React 19.
+
+```tsx
+// app/atlas/AtlasClient.tsx
+"use client";
+import dynamic from "next/dynamic";
+import { createSyntheticDemoAdapter } from "@ontotwin/atlas-react";
+import "@ontotwin/atlas-react/styles.css";
+
+// The DOM-free adapter factory is safe to import statically; the component
+// (canvas + worker) is loaded client-only so it never runs during SSR.
+const OntologyAtlas = dynamic(
+  () => import("@ontotwin/atlas-react").then((m) => m.OntologyAtlas),
+  { ssr: false }
+);
+
+const adapter = createSyntheticDemoAdapter();
+
+export default function AtlasClient() {
+  return <OntologyAtlas adapter={adapter} branding={{ name: "Acme Atlas" }} />;
+}
+```
+
+```tsx
+// app/atlas/page.tsx  — Server Component
+import AtlasClient from "./AtlasClient";
+
+export default function Page() {
+  return <AtlasClient />;
+}
+```
+
+The `dynamic(..., { ssr: false })` call must live inside a Client Component; Next.js does not allow `ssr: false` in a Server Component.
+
+### Vendoring the bundle (no registry)
+
+If you do not publish to a registry, ship the library as a self-contained bundle and vendor it into the consuming app. `npm run bundle` builds the library and writes `bundle/atlas-react/` — `index.js`, `index.d.ts`, `styles.css`, and a minimal `package.json` whose `exports`/`types` resolve those files in place, with React kept as a peer dependency.
+
+```bash
+npm run bundle                                   # in this repo -> bundle/atlas-react/
+cp -R bundle/atlas-react  /path/to/app/vendor/atlas-react
+```
+
+```jsonc
+// consuming app package.json
+{
+  "dependencies": {
+    "@ontotwin/atlas-react": "file:vendor/atlas-react"
+  }
+}
+```
+
+```bash
+cd /path/to/app && npm install
+```
+
+The app then imports by package name (`@ontotwin/atlas-react` and `@ontotwin/atlas-react/styles.css`) exactly like a published package — including the `"use client"` banner — so the Next.js snippet above works unchanged.
 
 ## Demo
 

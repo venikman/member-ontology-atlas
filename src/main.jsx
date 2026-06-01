@@ -19,7 +19,7 @@ import { buildAtlasManifest } from "./atlasManifest.js";
 import { resolveCanvasActivation } from "./atlasInteraction.js";
 import { clamp, hitTestLabelTargets, labelFontSize, makeLabelHitTarget } from "./atlasLabels.js";
 import AtlasDataWorker from "./atlasData.worker.js?worker&inline";
-import { useAtlasController, useAtlasManifest, useAtlasSessionAccess } from "./atlasContext.js";
+import { useAtlasBranding, useAtlasController, useAtlasManifest, useAtlasSessionAccess } from "./atlasContext.js";
 import "./styles.css";
 
 const OVERVIEW_POINT_BUDGET = 750_000;
@@ -787,6 +787,13 @@ function AtlasCommandBar({
   onQueryChange,
   onRunQuery
 }) {
+  const branding = useAtlasBranding();
+  const brandName = branding?.name ?? "OntoTwin";
+  const searchPlaceholder = branding?.searchPlaceholder ?? "Document/member ID, topic, or family";
+  // Keep the accessible name in sync with the (possibly branded) placeholder so
+  // white-labeled consumers don't expose the default label to screen readers.
+  const searchLabel = branding?.searchPlaceholder ?? "Search by document/member ID, topic, or family";
+  const searchHint = branding?.searchHint ?? "Examples: MBR-0000042, Social drivers, FPF";
   return (
     <section className="atlas-command" aria-label="Atlas finder">
       <form className="atlas-finder" onSubmit={onRunQuery}>
@@ -799,19 +806,19 @@ function AtlasCommandBar({
           <input
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Document/member ID, topic, or family"
-            aria-label="Search by document/member ID, topic, or family"
+            placeholder={searchPlaceholder}
+            aria-label={searchLabel}
           />
           <button type="submit" title="Search map">
             <Icon name="search" />
             <span>Search</span>
           </button>
         </div>
-        <p className="finder-hint">Examples: MBR-0000042, Social drivers, FPF</p>
+        <p className="finder-hint">{searchHint}</p>
       </form>
 
       <div className="atlas-map-badge" aria-label="Atlas dataset">
-        <strong>OntoTwin</strong>
+        <strong>{brandName}</strong>
         <span>{corpusCount === null ? "Count unavailable" : `${formatInteger(corpusCount)} total docs`}</span>
       </div>
     </section>

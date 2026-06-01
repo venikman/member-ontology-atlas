@@ -3,30 +3,48 @@ import { App } from "./main.jsx";
 import {
   AtlasContext,
   useAtlasAdapter,
+  useAtlasBranding,
   useAtlasController,
   useAtlasManifest,
   useAtlasSelection,
   useAtlasSessionAccess
 } from "./atlasContext.js";
 
-export { useAtlasAdapter, useAtlasController, useAtlasManifest, useAtlasSelection, useAtlasSessionAccess };
+export { useAtlasAdapter, useAtlasBranding, useAtlasController, useAtlasManifest, useAtlasSelection, useAtlasSessionAccess };
 
 export function OntologyAtlas({
   adapter = null,
   sessionAccess = null,
   uiPreset = "workbench",
   initialView = null,
+  branding = null,
   onEvent = null,
   children = null
 }) {
   return (
-    <AtlasProvider adapter={adapter} sessionAccess={sessionAccess} onEvent={onEvent}>
+    <AtlasProvider adapter={adapter} sessionAccess={sessionAccess} branding={branding} onEvent={onEvent}>
       {uiPreset === "headless" ? children : <App initialView={initialView} />}
     </AtlasProvider>
   );
 }
 
-export function AtlasProvider({ adapter = null, sessionAccess = null, onEvent = null, children }) {
+export function AtlasProvider({ adapter = null, sessionAccess = null, branding = null, onEvent = null, children }) {
+  // Memoize branding on its primitive fields so a consumer can pass an inline
+  // object literal (branding={{ name: "Acme" }}) without creating a new
+  // reference every render — which would recompute the context value and
+  // re-render every AtlasContext consumer. Null stays null so useAtlasBranding
+  // falls back to DEFAULT_ATLAS_BRANDING.
+  const memoizedBranding = useMemo(
+    () =>
+      branding
+        ? {
+            name: branding.name,
+            searchHint: branding.searchHint,
+            searchPlaceholder: branding.searchPlaceholder
+          }
+        : null,
+    [branding?.name, branding?.searchHint, branding?.searchPlaceholder]
+  );
   const [selection, setSelection] = useState({ target: null });
   const [manifest, setManifest] = useState(null);
   const [resolvedSessionAccess, setResolvedSessionAccess] = useState(sessionAccess);
@@ -115,9 +133,10 @@ export function AtlasProvider({ adapter = null, sessionAccess = null, onEvent = 
       sessionAccess: resolvedSessionAccess,
       manifest,
       selection,
-      controller
+      controller,
+      branding: memoizedBranding
     }),
-    [adapter, resolvedSessionAccess, manifest, selection, controller]
+    [adapter, resolvedSessionAccess, manifest, selection, controller, memoizedBranding]
   );
 
   return <AtlasContext.Provider value={value}>{children}</AtlasContext.Provider>;
