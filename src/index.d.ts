@@ -57,14 +57,38 @@ export interface AtlasAdapter {
   getExportStatus(request: ExportStatusRequest): Promise<ExportResult>;
 }
 
-export function OntologyAtlas(props: { adapter?: AtlasAdapter | null; sessionAccess?: AtlasSessionAccess | null }): ReactElement;
+export type AtlasUiPreset = "workbench" | "map-only" | "headless";
+export type AtlasInitialView = { lens?: string; colorMode?: string; viewMode?: string };
+export type AtlasEvent =
+  | { type: "manifest-loaded"; manifest: AtlasManifest }
+  | { type: "manifest-error"; error: unknown }
+  | { type: "session-loaded"; sessionAccess: AtlasSessionAccess }
+  | { type: "session-error"; error: unknown }
+  | { type: "search"; query: string }
+  | { type: "selection"; target: SelectionTarget };
+export type OntologyAtlasProps = {
+  adapter?: AtlasAdapter | null;
+  sessionAccess?: AtlasSessionAccess | null;
+  uiPreset?: AtlasUiPreset;
+  initialView?: AtlasInitialView | null;
+  onEvent?: (event: AtlasEvent) => void;
+  children?: ReactNode;
+};
+export function OntologyAtlas(props: OntologyAtlasProps): ReactElement;
 export function AtlasProvider(props: {
   adapter?: AtlasAdapter | null;
   sessionAccess?: AtlasSessionAccess | null;
+  onEvent?: (event: AtlasEvent) => void;
   children?: ReactNode;
 }): ReactElement;
 export function useAtlasAdapter(): AtlasAdapter | null;
-export function useAtlasController(): { search(query: string): Promise<SearchResult>; clearSelection(): void } | null;
+export function useAtlasController(): {
+  search(query: string): Promise<SearchResult>;
+  clearSelection(): void;
+  emit(event: AtlasEvent): void;
+} | null;
+export function useAtlasManifest(): AtlasManifest | null;
+export function useAtlasSessionAccess(): AtlasSessionAccess | null;
 export function useAtlasSelection(): { target: SelectionTarget };
 export function createSyntheticDemoAdapter(options?: Record<string, unknown>): AtlasAdapter;
 export function createHttpAtlasAdapter(options: { baseUrl: string; atlasVersion: string; fetchImpl?: typeof fetch }): AtlasAdapter;

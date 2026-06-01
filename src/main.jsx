@@ -19,6 +19,7 @@ import { buildAtlasManifest } from "./atlasManifest.js";
 import { resolveCanvasActivation } from "./atlasInteraction.js";
 import { clamp, hitTestLabelTargets, labelFontSize, makeLabelHitTarget } from "./atlasLabels.js";
 import AtlasDataWorker from "./atlasData.worker.js?worker&inline";
+import { useAtlasController, useAtlasManifest, useAtlasSessionAccess } from "./atlasContext.js";
 import "./styles.css";
 
 const OVERVIEW_POINT_BUDGET = 750_000;
@@ -2883,7 +2884,7 @@ function AtlasCanvas({
   );
 }
 
-export function App() {
+export function App({ initialView = null } = {}) {
   const sidecarPanelId = "atlas-sidecar";
   const sidecarReopenRef = useRef(null);
   const sidecarCollapseRef = useRef(null);
@@ -2919,6 +2920,14 @@ export function App() {
   const [mapCommand, setMapCommand] = useState(null);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [status, setStatus] = useState("Preparing 68,000,000-document demo sample");
+
+  // Atlas context (present only when rendered through <OntologyAtlas>/<AtlasProvider>).
+  // Each hook fails closed to null when the demo runs standalone, so this shell
+  // behaves identically with or without a provider.
+  const atlasController = useAtlasController();
+  const contextManifest = useAtlasManifest();
+  const contextSessionAccess = useAtlasSessionAccess();
+  const initialViewRef = useRef(false);
 
   const clearHoverState = () => {
     setHover(null);
@@ -3179,6 +3188,12 @@ export function App() {
   }, []);
 
   const runQuery = (rawQuery) => {
+    // When an adapter is wired through the provider, route the query to it so the
+    // production search path (and onEvent telemetry) actually runs. The local
+    // synthetic resolution below still drives the demo UI.
+    if (atlasController?.search) {
+      atlasController.search(rawQuery).catch(() => {});
+    }
     const lookup = resolveAtlasLookup(rawQuery, atlasManifest);
     if (lookup.type === "empty") {
       clearSelection();
@@ -3261,6 +3276,16 @@ export function App() {
     setLabelsVisible(lens.labelsVisible);
     changeViewMode(lens.viewMode, `${lens.label} lens applied`);
   };
+
+  // Seed the requested lens once the sample is ready when a library consumer
+  // passes `initialView` to <OntologyAtlas>. No-op for the standalone demo.
+  useEffect(() => {
+    if (initialViewRef.current || !data || !initialView?.lens) {
+      return;
+    }
+    initialViewRef.current = true;
+    applyLensPreset(initialView.lens);
+  }, [data, initialView]);
 
   const onSelectionTool = (tool) => {
     if ((tool === "lasso" || tool === "table") && !protectedWorkflows.enabled) {
@@ -3376,7 +3401,14 @@ export function App() {
       viewMode
     ]
   );
-  const protectedWorkflows = useMemo(() => protectedWorkflowStateForManifest(atlasManifest), [atlasManifest]);
+  // Gate protected workflows on the adapter-provided manifest and live session
+  // access when present; fall back to the synthetic manifest for the standalone
+  // demo. This is what makes the `sessionAccess` prop actually change gating.
+  const gatingManifest = contextManifest ?? atlasManifest;
+  const protectedWorkflows = useMemo(
+    () => protectedWorkflowStateForManifest(gatingManifest, contextSessionAccess),
+    [gatingManifest, contextSessionAccess]
+  );
   const displayedCounts = protectedCountStateForWorkflows(
     {
       activeCount,

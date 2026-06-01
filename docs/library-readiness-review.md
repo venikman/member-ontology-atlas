@@ -766,6 +766,25 @@ Validation after these fixes:
 
 Residual gate: local GitHub/package adoption readiness is complete. External registry publication still requires the user's explicit license/access-policy decision; current package metadata is `UNLICENSED`.
 
+## GitHub Issue Resolution Round
+
+Date: 2026-06-01.
+
+Resolved five reviewer-filed GitHub issues against the published package surface:
+
+- #1 (styles.css export): kept fixed and now regression-gated by a build-config assertion in `src/library.test.jsx` plus a `test -f dist/styles.css` guard in `build:lib`.
+- #2 (documented `OntologyAtlas` props): `uiPreset`, `initialView`, and `onEvent` are now real props, declared as `OntologyAtlasProps`/`AtlasEvent` in `src/index.d.ts`.
+- #3 (adapter ignored): `AtlasProvider` calls `adapter.loadManifest()` and `adapter.getSessionAccess()` on mount; the demo shell consumes the atlas context; the finder routes through `adapter.search`; and the `sessionAccess` prop now drives protected-workflow gating.
+- #4 (README/docs links): every `docs/*.md` link in `README.md` is now in `package.json` `files[]`, so published-tarball links resolve.
+- #5 (evidence-gate gap): `src/library.test.jsx` renders `<OntologyAtlas adapter={spy}/>` and asserts adapter consumption, search routing, session-access gating, the styles.css build contract, and the documented prop declarations.
+
+Validation after issue-resolution fixes:
+
+- `npm exec -- vitest run src/library.test.jsx`: passed 5 tests.
+- `npm test`: passed 33 Node tests and 16 Vitest tests.
+- `npm run build`: passed app and library builds.
+- `npm run build:lib`: produced `dist/index.js`, `dist/index.d.ts`, and `dist/styles.css`.
+
 ## Readiness Score
 
 Documentation and package-readiness for Claude Code adoption work: `5/5` for local GitHub/package adoption.

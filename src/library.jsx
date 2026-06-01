@@ -1,53 +1,124 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { App } from "./main.jsx";
+import {
+  AtlasContext,
+  useAtlasAdapter,
+  useAtlasController,
+  useAtlasManifest,
+  useAtlasSelection,
+  useAtlasSessionAccess
+} from "./atlasContext.js";
 
-const AtlasContext = createContext(null);
+export { useAtlasAdapter, useAtlasController, useAtlasManifest, useAtlasSelection, useAtlasSessionAccess };
 
-export function OntologyAtlas({ adapter = null, sessionAccess = null }) {
+export function OntologyAtlas({
+  adapter = null,
+  sessionAccess = null,
+  uiPreset = "workbench",
+  initialView = null,
+  onEvent = null,
+  children = null
+}) {
   return (
-    <AtlasProvider adapter={adapter} sessionAccess={sessionAccess}>
-      <App />
+    <AtlasProvider adapter={adapter} sessionAccess={sessionAccess} onEvent={onEvent}>
+      {uiPreset === "headless" ? children : <App initialView={initialView} />}
     </AtlasProvider>
   );
 }
 
-export function AtlasProvider({ adapter = null, sessionAccess = null, children }) {
+export function AtlasProvider({ adapter = null, sessionAccess = null, onEvent = null, children }) {
   const [selection, setSelection] = useState({ target: null });
+  const [manifest, setManifest] = useState(null);
+  const [resolvedSessionAccess, setResolvedSessionAccess] = useState(sessionAccess);
+
+  const onEventRef = useRef(onEvent);
+  onEventRef.current = onEvent;
+  const emit = useCallback((event) => {
+    onEventRef.current?.(event);
+  }, []);
+
+  // Keep an explicitly supplied sessionAccess prop authoritative.
+  useEffect(() => {
+    if (sessionAccess != null) {
+      setResolvedSessionAccess(sessionAccess);
+    }
+  }, [sessionAccess]);
+
+  // Consume the adapter: load the manifest and (unless the caller supplied one)
+  // the live session access, so the default UI is actually driven by the adapter
+  // instead of silently ignoring it.
+  useEffect(() => {
+    if (!adapter) {
+      return undefined;
+    }
+    let cancelled = false;
+    if (typeof adapter.loadManifest === "function") {
+      Promise.resolve(adapter.loadManifest())
+        .then((value) => {
+          if (!cancelled) {
+            setManifest(value);
+            emit({ type: "manifest-loaded", manifest: value });
+          }
+        })
+        .catch((error) => {
+          if (!cancelled) {
+            emit({ type: "manifest-error", error });
+          }
+        });
+    }
+    if (sessionAccess == null && typeof adapter.getSessionAccess === "function") {
+      Promise.resolve(adapter.getSessionAccess())
+        .then((value) => {
+          if (!cancelled) {
+            setResolvedSessionAccess(value);
+            emit({ type: "session-loaded", sessionAccess: value });
+          }
+        })
+        .catch((error) => {
+          if (!cancelled) {
+            emit({ type: "session-error", error });
+          }
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [adapter, sessionAccess, emit]);
+
+  const controller = useMemo(
+    () => ({
+      async search(query) {
+        emit({ type: "search", query });
+        if (!adapter?.search) {
+          const target = { type: "none", query, reason: "adapter-missing" };
+          setSelection({ target });
+          emit({ type: "selection", target });
+          return target;
+        }
+        const target = await adapter.search({ query });
+        setSelection({ target });
+        emit({ type: "selection", target });
+        return target;
+      },
+      clearSelection() {
+        setSelection({ target: null });
+        emit({ type: "selection", target: null });
+      },
+      emit
+    }),
+    [adapter, emit]
+  );
+
   const value = useMemo(
     () => ({
       adapter,
-      sessionAccess,
+      sessionAccess: resolvedSessionAccess,
+      manifest,
       selection,
-      controller: {
-        async search(query) {
-          if (!adapter?.search) {
-            const target = { type: "none", query, reason: "adapter-missing" };
-            setSelection({ target });
-            return target;
-          }
-          const target = await adapter.search({ query });
-          setSelection({ target });
-          return target;
-        },
-        clearSelection() {
-          setSelection({ target: null });
-        }
-      }
+      controller
     }),
-    [adapter, selection, sessionAccess]
+    [adapter, resolvedSessionAccess, manifest, selection, controller]
   );
 
   return <AtlasContext.Provider value={value}>{children}</AtlasContext.Provider>;
-}
-
-export function useAtlasController() {
-  return useContext(AtlasContext)?.controller ?? null;
-}
-
-export function useAtlasSelection() {
-  return useContext(AtlasContext)?.selection ?? { target: null };
-}
-
-export function useAtlasAdapter() {
-  return useContext(AtlasContext)?.adapter ?? null;
 }

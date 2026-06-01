@@ -628,6 +628,18 @@ Status: Run 22 completed clean after Run 21 fixes.
 
 Final autoreview is clean for the current local package-readiness bundle.
 
+### GitHub Issue Resolution Round
+
+Date: 2026-06-01.
+
+Resolved five reviewer-filed GitHub issues: #1 (styles.css export), #2 (documented `OntologyAtlas` props), #3 (adapter consumption), #4 (README/docs links), and #5 (evidence-gate coverage). The default `OntologyAtlas` now consumes its adapter and live session access through `AtlasProvider`, exposes real `uiPreset`/`initialView`/`onEvent` props, ships every README-referenced doc in `files[]`, and is covered by `src/library.test.jsx`.
+
+Validation after issue-resolution fixes:
+
+- `npm exec -- vitest run src/library.test.jsx`: passed 5 tests.
+- `npm test`: passed 33 Node tests and 16 Vitest tests.
+- `npm run build`: passed app and library builds.
+
 ### Pending Subagents
 
 No continuation subagents are currently pending.

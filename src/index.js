@@ -1,4 +1,12 @@
-export { OntologyAtlas, AtlasProvider, useAtlasAdapter, useAtlasController, useAtlasSelection } from "./library.jsx";
+export {
+  OntologyAtlas,
+  AtlasProvider,
+  useAtlasAdapter,
+  useAtlasController,
+  useAtlasManifest,
+  useAtlasSelection,
+  useAtlasSessionAccess
+} from "./library.jsx";
 export { createHttpAtlasAdapter, createSyntheticDemoAdapter } from "./adapters.js";
 export {
   assertAtlasCountResponse,

@@ -18,7 +18,14 @@
     "README.md",
     "docs/production-manifest-schema.md",
     "docs/atlas-adapter-contract.md",
-    "docs/react-library-representation-strategy.md"
+    "docs/react-library-representation-strategy.md",
+    "docs/adoption-decision-framework.md",
+    "docs/claude-code-adoption-skills.md",
+    "docs/claude-code-subagent-interest-model.md",
+    "docs/demo-playbook.md",
+    "docs/graph-tile-atlas-strategy.md",
+    "docs/lens-options.md",
+    "docs/library-readiness-review.md"
   ],
   "sideEffects": [
     "./dist/styles.css"
@@ -33,7 +40,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "npm run build:app && npm run build:lib",
     "build:app": "vite build",
-    "build:lib": "vite build --config vite.lib.config.js && cp src/index.d.ts dist/index.d.ts",
+    "build:lib": "vite build --config vite.lib.config.js && test -f dist/styles.css && cp src/index.d.ts dist/index.d.ts",
     "pack:local": "npm pack --dry-run",
     "test": "node --test src/adapters.test.js src/atlasInteraction.test.js src/atlasLabels.test.js src/atlasLookup.test.js src/atlasManifest.test.js src/memberAtlas.test.js src/docsContract.test.js && vitest run src/*.test.jsx",
     "test:docs": "node --test src/docsContract.test.js"
