@@ -3004,6 +3004,10 @@ export function App({ initialView = null } = {}) {
         })
         .catch(() => {
           if (!cancelled) {
+            // Fail closed: clear any data (e.g. synthetic data loaded before an
+            // adapter was attached) so a failed production tile load never leaves
+            // stale demo points rendered under the production adapter shell.
+            setData(null);
             setStatus("Atlas adapter data failed");
           }
         });
