@@ -139,9 +139,9 @@ the four validators above, `resolveAtlasLookup`, `resolveCanvasActivation`, and
 label/interaction helpers (`clamp`, `hitTestLabelTargets`, `labelFontSize`,
 `makeLabelHitTarget`). Full types in `index.d.ts`.
 
-`<OntologyAtlas>` props: `adapter`, `sessionAccess`, `uiPreset`
-(`"workbench" | "map-only" | "headless"`), `initialView`, `branding`, `onEvent`,
-`children`.
+`<OntologyAtlas>` props: `adapter`, `sessionAccess`, `uiPreset` (`"workbench"`
+default — the full workbench; or `"headless"` to bring your own UI via the
+provider + hooks), `initialView`, `branding`, `onEvent`, `children`.
 
 ## Acceptance checks for this integration
 

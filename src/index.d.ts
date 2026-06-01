@@ -57,7 +57,7 @@ export interface AtlasAdapter {
   getExportStatus(request: ExportStatusRequest): Promise<ExportResult>;
 }
 
-export type AtlasUiPreset = "workbench" | "map-only" | "headless";
+export type AtlasUiPreset = "workbench" | "headless";
 export type AtlasInitialView = { lens?: string; colorMode?: string; viewMode?: string };
 export type AtlasEvent =
   | { type: "manifest-loaded"; manifest: AtlasManifest }
