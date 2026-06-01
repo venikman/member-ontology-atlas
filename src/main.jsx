@@ -2997,9 +2997,17 @@ export function App({ initialView = null } = {}) {
             return;
           }
           const clusters = resolveAtlasClusters(contextManifest);
-          const points = Array.isArray(payload)
+          const rawList = Array.isArray(payload)
             ? payload
             : payload?.points ?? payload?.data ?? payload?.features ?? [];
+          // Normalize GeoJSON-style features (coordinates under `geometry`,
+          // attributes under `properties`) into the flat render-safe point shape
+          // buildAtlasDataFromPoints expects; non-feature entries pass through.
+          const points = (Array.isArray(rawList) ? rawList : []).map((entry) =>
+            entry && entry.geometry && Array.isArray(entry.geometry.coordinates)
+              ? { ...(entry.properties ?? {}), x: entry.geometry.coordinates[0], y: entry.geometry.coordinates[1] }
+              : entry
+          );
           const corpusCount =
             Number(
               contextManifest?.counts?.corpus ??
