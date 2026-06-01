@@ -2263,6 +2263,13 @@ function AtlasCanvas({
     [onZoomChange]
   );
 
+  // Invalidate the cached offscreen point layer whenever the dataset changes
+  // (e.g. synthetic -> adapter), so a draw with unchanged lens/filter settings
+  // never reuses the previous dataset's layer.
+  useEffect(() => {
+    layerCacheRef.current = null;
+  }, [data]);
+
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
@@ -3086,6 +3093,16 @@ export function App({ initialView = null } = {}) {
   };
 
   const applyGroupTarget = (groupId, basis = "map label", fallbackClusterIndex = null) => {
+    // Resolve against the active (possibly adapter) cluster set first, so a
+    // production group id maps to its real index rather than a coincidental
+    // synthetic one; fall back to the synthetic helper for the demo.
+    const resolvedIndex = resolvedClusters.findIndex(
+      (cluster) => cluster.groupId === groupId || cluster.key === groupId || `topic:${cluster.key}` === groupId
+    );
+    if (resolvedIndex >= 0) {
+      applyCluster(resolvedIndex, basis);
+      return true;
+    }
     const clusterIndex = clusterIndexForGroupId(groupId);
     if (clusterIndex !== null) {
       applyCluster(clusterIndex, basis);
