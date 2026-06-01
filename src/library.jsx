@@ -29,6 +29,23 @@ export function OntologyAtlas({
 }
 
 export function AtlasProvider({ adapter = null, sessionAccess = null, branding = null, onEvent = null, children }) {
+  // Memoize branding on its primitive fields so a consumer can pass an inline
+  // object literal (branding={{ name: "Acme" }}) without creating a new
+  // reference every render — which would recompute the context value and
+  // re-render every AtlasContext consumer. Null stays null so useAtlasBranding
+  // falls back to DEFAULT_ATLAS_BRANDING.
+  const memoizedBranding = useMemo(
+    () =>
+      branding
+        ? {
+            name: branding.name,
+            tagline: branding.tagline,
+            searchHint: branding.searchHint,
+            searchPlaceholder: branding.searchPlaceholder
+          }
+        : null,
+    [branding?.name, branding?.tagline, branding?.searchHint, branding?.searchPlaceholder]
+  );
   const [selection, setSelection] = useState({ target: null });
   const [manifest, setManifest] = useState(null);
   const [resolvedSessionAccess, setResolvedSessionAccess] = useState(sessionAccess);
@@ -118,9 +135,9 @@ export function AtlasProvider({ adapter = null, sessionAccess = null, branding =
       manifest,
       selection,
       controller,
-      branding
+      branding: memoizedBranding
     }),
-    [adapter, resolvedSessionAccess, manifest, selection, controller, branding]
+    [adapter, resolvedSessionAccess, manifest, selection, controller, memoizedBranding]
   );
 
   return <AtlasContext.Provider value={value}>{children}</AtlasContext.Provider>;
