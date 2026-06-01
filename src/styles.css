@@ -1,7 +1,9 @@
+@import "./tokens.css";
+
 :root {
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #17202b;
+  color: var(--fg-1);
   background: #ffffff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -35,7 +37,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #0e7490;
+  outline: 2px solid var(--teal-700);
   outline-offset: 2px;
 }
 
@@ -95,7 +97,7 @@ svg {
   width: min(300px, calc(100vw - 32px));
   display: grid;
   gap: 6px;
-  border: 1px solid #d6e0ea;
+  border: 1px solid var(--line-2);
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.98);
   padding: 10px;
@@ -103,7 +105,7 @@ svg {
 }
 
 .cluster-shortcut-select span {
-  color: #5f6b7a;
+  color: var(--fg-3);
   font-size: 11px;
   font-weight: 800;
 }
@@ -111,16 +113,16 @@ svg {
 .cluster-shortcut-select select {
   min-width: 0;
   height: 34px;
-  border: 1px solid #cfd8e3;
+  border: 1px solid var(--line-3);
   border-radius: 4px;
   background: #ffffff;
-  color: #17202b;
+  color: var(--fg-1);
   padding: 0 9px;
   font-size: 12px;
 }
 
 .atlas-canvas:focus-visible {
-  outline: 2px solid #0891b2;
+  outline: 2px solid var(--teal-600);
   outline-offset: -4px;
 }
 
@@ -139,7 +141,7 @@ svg {
   width: 34px;
   height: 34px;
   border: 3px solid rgba(8, 145, 178, 0.18);
-  border-top-color: #0891b2;
+  border-top-color: var(--teal-600);
   border-radius: 50%;
   animation: spin 900ms linear infinite;
 }
@@ -168,7 +170,7 @@ svg {
     "badge";
   align-items: start;
   gap: 8px;
-  color: #17202b;
+  color: var(--fg-1);
   pointer-events: none;
 }
 
@@ -197,7 +199,7 @@ svg {
 }
 
 .finder-meta span {
-  color: #24472c;
+  color: var(--green-800);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -207,7 +209,7 @@ svg {
 .finder-meta output {
   min-width: 0;
   overflow: hidden;
-  color: #667085;
+  color: var(--fg-4);
   font-size: 10px;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -220,16 +222,16 @@ svg {
   grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  border: 1px solid #d8e2da;
+  border: 1px solid var(--green-line);
   border-radius: 999px;
-  background: #fbfdfb;
+  background: var(--surface-input-green);
   padding: 4px 5px 4px 13px;
 }
 
 .finder-control svg {
   width: 17px;
   height: 17px;
-  color: #345a38;
+  color: var(--green-600);
 }
 
 .finder-control input {
@@ -237,20 +239,20 @@ svg {
   height: 32px;
   border: 0;
   background: transparent;
-  color: #17202b;
+  color: var(--fg-1);
   outline: none;
   font-size: 14px;
 }
 
 .finder-control:focus-within {
-  border-color: #4f8f5d;
+  border-color: var(--green-500);
   box-shadow: 0 0 0 3px rgba(52, 90, 56, 0.13);
 }
 
 .finder-control button {
   height: 34px;
   border: 0;
-  background: #345a38;
+  background: var(--green-600);
   color: #ffffff;
   font-size: 12px;
   font-weight: 850;
@@ -274,7 +276,7 @@ svg {
 .finder-hint {
   margin: 0;
   padding: 0 8px;
-  color: #667085;
+  color: var(--fg-4);
   font-size: 11px;
   line-height: 1.3;
 }
@@ -293,14 +295,14 @@ svg {
 }
 
 .atlas-map-badge strong {
-  color: #24472c;
+  color: var(--green-800);
   font-size: 12px;
   font-weight: 900;
   line-height: 1;
 }
 
 .atlas-map-badge span {
-  color: #667085;
+  color: var(--fg-4);
   font-size: 10px;
   font-weight: 750;
 }
@@ -314,8 +316,8 @@ svg {
   width: 360px;
   display: flex;
   flex-direction: column;
-  background: #fbfaf7;
-  border-left: 1px solid #d7d9d2;
+  background: var(--surface-rail);
+  border-left: 1px solid var(--line-warm);
   color: #1f2937;
 }
 
@@ -329,7 +331,7 @@ svg {
 }
 
 .sidecar-header span {
-  color: #667085;
+  color: var(--fg-4);
   font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
@@ -337,17 +339,17 @@ svg {
 
 .sidecar-header h2 {
   margin: 3px 0 0;
-  color: #17202b;
+  color: var(--fg-1);
   font-size: 15px;
   line-height: 1.1;
 }
 
 .sidecar-header button,
 .sidecar-reopen {
-  border: 1px solid #d7d9d2;
+  border: 1px solid var(--line-warm);
   border-radius: 5px;
   background: #ffffff;
-  color: #284254;
+  color: var(--fg-2);
   font-weight: 850;
 }
 
@@ -366,18 +368,18 @@ svg {
 
 .sidecar-tabs button {
   height: 32px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 5px;
-  background: #f8fafc;
-  color: #284254;
+  background: var(--surface-panel);
+  color: var(--fg-2);
   font-size: 12px;
   font-weight: 850;
 }
 
 .sidecar-tabs button.active {
-  border-color: #2f6b43;
-  background: #eaf4ee;
-  color: #244d31;
+  border-color: var(--green-700);
+  background: var(--green-tint);
+  color: var(--green-900);
 }
 
 .sidecar-main {
@@ -387,7 +389,7 @@ svg {
 }
 
 .sidecar-more {
-  border-bottom: 1px solid #e5eaf0;
+  border-bottom: 1px solid var(--line-4);
 }
 
 .sidecar-more summary {
@@ -395,7 +397,7 @@ svg {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #284254;
+  color: var(--fg-2);
   cursor: pointer;
   font-size: 11px;
   font-weight: 850;
@@ -408,7 +410,7 @@ svg {
 }
 
 .sidecar-more summary:focus-visible {
-  outline: 2px solid #0f78a5;
+  outline: 2px solid var(--teal-650);
   outline-offset: -2px;
 }
 
@@ -431,10 +433,10 @@ svg {
   align-items: center;
   justify-content: flex-start;
   gap: 6px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 5px;
   background: #ffffff;
-  color: #284254;
+  color: var(--fg-2);
   padding: 0 10px;
   font-size: 11px;
   font-weight: 800;
@@ -454,10 +456,10 @@ svg {
   justify-content: flex-start;
   gap: 7px;
   margin: 0 10px 10px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 5px;
   background: #ffffff;
-  color: #284254;
+  color: var(--fg-2);
   padding: 0 10px;
   font-size: 11px;
   font-weight: 850;
@@ -473,9 +475,9 @@ svg {
   display: grid;
   gap: 10px;
   margin: 0 10px 10px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 6px;
-  background: #f8fafc;
+  background: var(--surface-panel);
   padding: 10px;
 }
 
@@ -486,7 +488,7 @@ svg {
 }
 
 .selection-scope-card span {
-  color: #64748b;
+  color: var(--fg-5);
   font-size: 10px;
   font-weight: 850;
   line-height: 1;
@@ -495,7 +497,7 @@ svg {
 
 .selection-scope-card strong {
   overflow-wrap: anywhere;
-  color: #17202b;
+  color: var(--fg-1);
   font-size: 14px;
   line-height: 1.2;
 }
@@ -511,14 +513,14 @@ svg {
   min-width: 0;
   display: grid;
   gap: 2px;
-  border: 1px solid #e5eaf0;
+  border: 1px solid var(--line-4);
   border-radius: 4px;
   background: #ffffff;
   padding: 6px 7px;
 }
 
 .selection-scope-card dt {
-  color: #7a8797;
+  color: var(--fg-6);
   font-size: 9px;
   font-weight: 850;
   line-height: 1;
@@ -529,7 +531,7 @@ svg {
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  color: #284254;
+  color: var(--fg-2);
   font-size: 11px;
   font-weight: 800;
   line-height: 1.25;
@@ -547,7 +549,7 @@ svg {
 }
 
 .rail-section {
-  border-bottom: 1px dashed #d8d8d1;
+  border-bottom: 1px dashed var(--line-dashed);
 }
 
 .rail-section.collapsed {
@@ -579,7 +581,7 @@ svg {
 
 .rail-disclosure {
   margin: 0 10px 10px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 6px;
   background: #ffffff;
 }
@@ -590,7 +592,7 @@ svg {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  color: #17202b;
+  color: var(--fg-1);
   cursor: pointer;
   font-size: 12px;
   font-weight: 850;
@@ -603,7 +605,7 @@ svg {
 }
 
 .rail-disclosure summary::after {
-  color: #64748b;
+  color: var(--fg-5);
   content: "v";
   font-size: 12px;
   font-weight: 850;
@@ -614,7 +616,7 @@ svg {
 }
 
 .rail-disclosure summary:focus-visible {
-  outline: 2px solid #0f78a5;
+  outline: 2px solid var(--teal-650);
   outline-offset: -2px;
 }
 
@@ -626,7 +628,7 @@ svg {
 }
 
 .rail-disclosure summary small {
-  color: #64748b;
+  color: var(--fg-5);
   font-size: 10px;
   font-weight: 800;
   white-space: nowrap;
@@ -648,19 +650,19 @@ svg {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 5px;
   background: #ffffff;
-  color: #284254;
+  color: var(--fg-2);
   padding: 0 7px;
   font-size: 11px;
   font-weight: 800;
 }
 
 .tool-button.active {
-  border-color: #2f6b43;
-  background: #eaf4ee;
-  color: #244d31;
+  border-color: var(--green-700);
+  background: var(--green-tint);
+  color: var(--green-900);
 }
 
 .tool-button svg {
@@ -684,7 +686,7 @@ svg {
 }
 
 .fpf-layer-strip > strong {
-  color: #17202b;
+  color: var(--fg-1);
   font-size: 12px;
 }
 
@@ -701,15 +703,15 @@ svg {
   gap: 8px;
   border: 1px solid #e2e8f0;
   border-radius: 4px;
-  background: #fbfdff;
-  color: #17202b;
+  background: var(--surface-input-blue);
+  color: var(--fg-1);
   padding: 6px 8px;
   text-align: left;
 }
 
 .fpf-layer-strip button.active {
-  border-color: #0e7490;
-  background: #eef7fb;
+  border-color: var(--teal-700);
+  background: var(--teal-tint);
 }
 
 .fpf-layer-strip button span {
@@ -729,7 +731,7 @@ svg {
 
 .fpf-layer-strip button small {
   overflow: hidden;
-  color: #64748b;
+  color: var(--fg-5);
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -753,7 +755,7 @@ svg {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #0891b2;
+  background: var(--teal-600);
 }
 
 .condition-row strong {
@@ -772,7 +774,7 @@ svg {
 .selection-editor input {
   min-width: 0;
   height: 34px;
-  border: 1px solid #cfd8e3;
+  border: 1px solid var(--line-3);
   border-radius: 4px;
   padding: 0 9px;
   outline: none;
@@ -780,10 +782,10 @@ svg {
 
 .selection-editor > button {
   height: 32px;
-  border: 1px solid #cfd8e3;
+  border: 1px solid var(--line-3);
   border-radius: 4px;
-  background: #f8fafc;
-  color: #0e7490;
+  background: var(--surface-panel);
+  color: var(--teal-700);
   padding: 0 9px;
   text-align: left;
   font-size: 12px;
@@ -792,7 +794,7 @@ svg {
 
 .selection-editor p {
   margin: 0;
-  color: #5f6b7a;
+  color: var(--fg-3);
   font-size: 12px;
 }
 
@@ -805,17 +807,17 @@ svg {
   min-height: 42px;
   display: grid;
   gap: 2px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 4px;
-  background: #fbfdff;
-  color: #17202b;
+  background: var(--surface-input-blue);
+  color: var(--fg-1);
   padding: 7px 9px;
   text-align: left;
 }
 
 .filter-preset-list button.active {
-  border-color: #0e7490;
-  background: #eef7fb;
+  border-color: var(--teal-700);
+  background: var(--teal-tint);
 }
 
 .filter-preset-list strong {
@@ -823,14 +825,14 @@ svg {
 }
 
 .filter-preset-list span {
-  color: #667085;
+  color: var(--fg-4);
   font-size: 11px;
 }
 
 .selection-editor kbd {
   border: 1px solid #cbd5e1;
   border-radius: 3px;
-  background: #f8fafc;
+  background: var(--surface-panel);
   padding: 0 4px;
   color: #1f2937;
   font-size: 11px;
@@ -875,14 +877,14 @@ svg {
   gap: 12px;
   margin: 12px;
   padding: 14px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 6px;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 .preview-card small {
-  color: #64748b;
+  color: var(--fg-5);
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
@@ -890,14 +892,14 @@ svg {
 
 .preview-card h3 {
   margin: 0;
-  color: #17202b;
+  color: var(--fg-1);
   font-size: 17px;
   line-height: 1.2;
 }
 
 .preview-card p {
   margin: 0;
-  color: #5f6b7a;
+  color: var(--fg-3);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -910,7 +912,7 @@ svg {
 }
 
 .preview-card dt {
-  color: #7a8797;
+  color: var(--fg-6);
   font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
@@ -926,8 +928,8 @@ svg {
   height: 34px;
   border: 1px solid #cbd5e1;
   border-radius: 5px;
-  background: #f8fafc;
-  color: #0e7490;
+  background: var(--surface-panel);
+  color: var(--teal-700);
   font-size: 12px;
   font-weight: 800;
 }
@@ -942,7 +944,7 @@ svg {
 .settings-panel label {
   display: grid;
   gap: 7px;
-  color: #5f6b7a;
+  color: var(--fg-3);
   font-size: 12px;
   font-weight: 800;
 }
@@ -957,7 +959,7 @@ svg {
 
 .lens-presets legend {
   margin: 0 0 2px;
-  color: #5f6b7a;
+  color: var(--fg-3);
   font-size: 12px;
   font-weight: 800;
 }
@@ -973,22 +975,22 @@ svg {
   grid-template-columns: 58px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  border: 1px solid #d6e0ea;
+  border: 1px solid var(--line-2);
   border-radius: 6px;
-  background: #fbfdff;
-  color: #17202b;
+  background: var(--surface-input-blue);
+  color: var(--fg-1);
   padding: 8px;
   text-align: left;
 }
 
 .lens-presets button.active {
-  border-color: #0e7490;
-  background: #eef7fb;
-  box-shadow: inset 3px 0 0 #0e7490;
+  border-color: var(--teal-700);
+  background: var(--teal-tint);
+  box-shadow: inset 3px 0 0 var(--teal-700);
 }
 
 .lens-presets button:focus-visible {
-  outline: 2px solid #0f78a5;
+  outline: 2px solid var(--teal-650);
   outline-offset: 2px;
 }
 
@@ -1006,7 +1008,7 @@ svg {
 .lens-presets em,
 .lens-presets small {
   overflow: hidden;
-  color: #64748b;
+  color: var(--fg-5);
   font-size: 10px;
   font-style: normal;
   text-overflow: ellipsis;
@@ -1164,26 +1166,26 @@ svg {
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 4px;
-  background: #f8fafc;
+  background: var(--surface-panel);
   padding: 8px 10px;
 }
 
 .lens-state span {
-  color: #64748b;
+  color: var(--fg-5);
   font-size: 11px;
   font-weight: 800;
 }
 
 .lens-state strong {
-  color: #17202b;
+  color: var(--fg-1);
   font-size: 12px;
   text-transform: capitalize;
 }
 
 .lens-state small {
-  color: #64748b;
+  color: var(--fg-5);
   font-size: 11px;
   font-weight: 800;
 }
@@ -1192,10 +1194,10 @@ svg {
 .scheme-select {
   width: 100%;
   min-height: 36px;
-  border: 1px solid #cfd8e3;
+  border: 1px solid var(--line-3);
   border-radius: 4px;
   background: #ffffff;
-  color: #17202b;
+  color: var(--fg-1);
   padding: 0 10px;
   font-size: 12px;
 }
@@ -1220,7 +1222,7 @@ svg {
 }
 
 .settings-panel input[type="range"] {
-  accent-color: #2f6b43;
+  accent-color: var(--green-700);
 }
 
 .toggle-control {
@@ -1256,11 +1258,11 @@ svg {
 }
 
 .toggle-control input:checked + span {
-  background: #2f6b43;
+  background: var(--green-700);
 }
 
 .toggle-control input:focus-visible + span {
-  outline: 2px solid #0f78a5;
+  outline: 2px solid var(--teal-650);
   outline-offset: 3px;
 }
 
@@ -1269,7 +1271,7 @@ svg {
 }
 
 .toggle-control strong {
-  color: #17202b;
+  color: var(--fg-1);
   font-size: 12px;
 }
 
@@ -1313,10 +1315,10 @@ svg {
   height: 34px;
   display: grid;
   place-items: center;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.95);
-  color: #0e7490;
+  color: var(--teal-700);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
 
@@ -1330,10 +1332,10 @@ svg {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.94);
-  color: #17202b;
+  color: var(--fg-1);
   padding: 0 12px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
@@ -1360,7 +1362,7 @@ svg {
   max-height: min(330px, 42vh);
   display: flex;
   flex-direction: column;
-  border: 1px solid #d8e1ea;
+  border: 1px solid var(--line-1);
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
@@ -1372,7 +1374,7 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e5eaf0;
+  border-bottom: 1px solid var(--line-4);
   padding: 0 12px;
 }
 
@@ -1388,7 +1390,7 @@ svg {
 
 .table-panel header span {
   overflow: hidden;
-  color: #64748b;
+  color: var(--fg-5);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1401,7 +1403,7 @@ svg {
   place-items: center;
   border: 0;
   background: transparent;
-  color: #64748b;
+  color: var(--fg-5);
 }
 
 .table-wrap {
@@ -1416,20 +1418,20 @@ svg {
 
 .table-panel th,
 .table-panel td {
-  border-bottom: 1px solid #edf2f7;
+  border-bottom: 1px solid var(--line-5);
   padding: 8px 10px;
   text-align: left;
   white-space: nowrap;
 }
 
 .table-panel th {
-  color: #64748b;
+  color: var(--fg-5);
   font-size: 11px;
   text-transform: uppercase;
 }
 
 .table-panel .table-empty-row {
-  color: #64748b;
+  color: var(--fg-5);
   white-space: normal;
 }
 
@@ -1443,7 +1445,7 @@ svg {
   border: 1px solid rgba(8, 145, 178, 0.24);
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.98);
-  color: #17202b;
+  color: var(--fg-1);
   padding: 10px 12px;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
 }
@@ -1454,7 +1456,7 @@ svg {
 
 .tooltip span,
 .tooltip em {
-  color: #5f6b7a;
+  color: var(--fg-3);
   font-size: 12px;
   font-style: normal;
 }
