@@ -85,20 +85,31 @@ branding={{
 
 ## 4. Show your data (synthetic → real)
 
-The synthetic adapter renders a self-contained demo (synthetic geometry). To
-represent your **extractions / data points**, provide an adapter that returns
-your **manifest** (groups, labels, search terms, counts) so the legend, search,
-and labels describe your taxonomy:
+The synthetic adapter renders a **self-contained demo**: the point geometry, the
+legend, the region labels, and the visible search result all come from the
+library's built-in synthetic taxonomy (`ONTOLOGY_CLUSTERS` + an internal
+manifest). Be precise about what swapping the adapter changes **today** vs. what
+still needs work — do not promise a no-code taxonomy rebrand.
+
+**What an adapter drives today (no UI code changes):**
+- Governance from `loadManifest()` — whether counts, lasso, table, and export are enabled, plus the disclosure/privacy policy applied (fail-closed without a `disclosure_policy_id`).
+- Live auth/authorization gating from `getSessionAccess()`.
+- `search(query)` is invoked through the controller and surfaced via `onEvent`, so you can observe/route queries.
+
+**What an adapter does NOT yet drive (don't promise these as a no-code swap):**
+- The legend, region labels, colors, and on-screen point coordinates render from the built-in synthetic taxonomy, **not** from your manifest's `groups`/`labels`.
+- The visible search result resolves locally against the internal manifest; the adapter's `search()` return value is not yet rendered.
+
+**To actually show your taxonomy / points, pick one:**
+- **Headless preset (available now):** `uiPreset="headless"` with `AtlasProvider` + the hooks (`useAtlasController`, `useAtlasSelection`, `useAtlasManifest`, `useAtlasAdapter`) and render your own legend / search / list around your adapter.
+- **Upstream wiring (library-core change to request):** make the default workbench consume the manifest for legend/labels, render `search()` results, and draw points from `loadPointTile()`. After that, an adapter swap rebrands and renders real data with no consumer code.
+
+White-labeling that *does* work today regardless: the `branding` prop relabels the wordmark, the search hint/placeholder, and the search field's accessible name.
+
+Use these adapter factories as the integration surface:
 
 - `createHttpAtlasAdapter({ baseUrl, atlasVersion })` if you expose the atlas API family (`manifest`, `tiles`, `search`, `records`, `table`, `lasso`, `exports`, `session-access`), **or**
 - a custom object implementing the `AtlasAdapter` interface (see `index.d.ts`).
-
-> **Boundary that matters:** the on-screen points currently come from the
-> library's internal demo generator. Rendering *your actual* extraction /
-> data-point coordinates as the dots requires the library's canvas to consume
-> `loadPointTile()` — a **library-core change to request upstream**. Until then
-> you get a branded atlas whose **labels / groups / search / counts** reflect
-> your ontology over demo geometry.
 
 ### `AtlasAdapter` (see `index.d.ts` for full types)
 ```ts
