@@ -130,6 +130,30 @@ export default function Page() {
 
 The `dynamic(..., { ssr: false })` call must live inside a Client Component; Next.js does not allow `ssr: false` in a Server Component.
 
+### Vendoring the bundle (no registry)
+
+If you do not publish to a registry, ship the library as a self-contained bundle and vendor it into the consuming app. `npm run bundle` builds the library and writes `bundle/atlas-react/` — `index.js`, `index.d.ts`, `styles.css`, and a minimal `package.json` whose `exports`/`types` resolve those files in place, with React kept as a peer dependency.
+
+```bash
+npm run bundle                                   # in this repo -> bundle/atlas-react/
+cp -R bundle/atlas-react  /path/to/app/vendor/atlas-react
+```
+
+```jsonc
+// consuming app package.json
+{
+  "dependencies": {
+    "@ontotwin/atlas-react": "file:vendor/atlas-react"
+  }
+}
+```
+
+```bash
+cd /path/to/app && npm install
+```
+
+The app then imports by package name (`@ontotwin/atlas-react` and `@ontotwin/atlas-react/styles.css`) exactly like a published package — including the `"use client"` banner — so the Next.js snippet above works unchanged.
+
 ## Demo
 
 Use `docs/demo-playbook.md` for the current FPF-scoped demo and validation flow.

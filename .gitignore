@@ -1,6 +1,9 @@
 node_modules/
 dist/
 dist-pages/
+bundle/
+*.tgz
+*.zip
 .DS_Store
 *.log
 coverage/
