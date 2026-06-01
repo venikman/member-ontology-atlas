@@ -39,12 +39,11 @@ export function AtlasProvider({ adapter = null, sessionAccess = null, branding =
       branding
         ? {
             name: branding.name,
-            tagline: branding.tagline,
             searchHint: branding.searchHint,
             searchPlaceholder: branding.searchPlaceholder
           }
         : null,
-    [branding?.name, branding?.tagline, branding?.searchHint, branding?.searchPlaceholder]
+    [branding?.name, branding?.searchHint, branding?.searchPlaceholder]
   );
   const [selection, setSelection] = useState({ target: null });
   const [manifest, setManifest] = useState(null);

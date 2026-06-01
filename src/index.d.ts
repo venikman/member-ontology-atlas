@@ -68,7 +68,6 @@ export type AtlasEvent =
   | { type: "selection"; target: SelectionTarget };
 export type AtlasBranding = {
   name?: string;
-  tagline?: string;
   searchHint?: string;
   searchPlaceholder?: string;
 };
