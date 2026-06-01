@@ -1083,6 +1083,7 @@ export function buildAtlasDataFromPoints(rawPoints, options = {}) {
     cellSize: ADAPTER_CELL_SIZE,
     spatialIndex: compactIndex,
     spatialIndexes,
+    clusters,
     source: "adapter"
   };
 }

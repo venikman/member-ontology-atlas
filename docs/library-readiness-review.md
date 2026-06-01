@@ -785,6 +785,15 @@ Validation after issue-resolution fixes:
 - `npm run build`: passed app and library builds.
 - `npm run build:lib`: produced `dist/index.js`, `dist/index.d.ts`, and `dist/styles.css`.
 
+## Workbench Adapter Data Wiring
+
+The `workbench` preset now renders real adapter data: `resolveAtlasClusters` + `buildAtlasDataFromPoints` (in `src/memberAtlas.js`) assemble the renderer struct-of-arrays from arbitrary render-safe points and manifest groups, and `src/main.jsx` sources point coordinates, colors, legend, region labels, anchors, and counts from the adapter manifest + tiles (synthetic fallback unchanged). Schema/coordinate tolerance is unit-tested in `src/atlasDataset.test.js`; the end-to-end render is proven in `src/adapterWorkbench.test.jsx`.
+
+Validation after workbench adapter wiring:
+
+- `npm test`: passed 41 Node tests and 18 Vitest tests.
+- `npm run build`: passed app and library builds.
+
 ## Readiness Score
 
 Documentation and package-readiness for Claude Code adoption work: `5/5` for local GitHub/package adoption.

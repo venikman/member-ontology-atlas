@@ -248,6 +248,7 @@ test("readiness evidence test-count claims match checked-in tests", () => {
     "src/atlasLookup.test.js",
     "src/atlasManifest.test.js",
     "src/memberAtlas.test.js",
+    "src/atlasDataset.test.js",
     "src/docsContract.test.js"
   ];
   const vitestFiles = readdirSync(resolve(rootDir, "src"))
