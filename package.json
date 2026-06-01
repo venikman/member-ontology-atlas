@@ -42,6 +42,7 @@
     "build:app": "vite build",
     "build:pages": "vite build --base=/member-ontology-atlas/ --outDir dist-pages",
     "build:lib": "vite build --config vite.lib.config.js && test -f dist/styles.css && cp src/index.d.ts dist/index.d.ts",
+    "prepack": "npm run build:lib",
     "pack:local": "npm pack --dry-run",
     "test": "node --test src/adapters.test.js src/atlasInteraction.test.js src/atlasLabels.test.js src/atlasLookup.test.js src/atlasManifest.test.js src/memberAtlas.test.js src/docsContract.test.js && vitest run src/*.test.jsx",
     "test:docs": "node --test src/docsContract.test.js"

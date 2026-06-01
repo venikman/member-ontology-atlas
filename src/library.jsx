@@ -3,30 +3,32 @@ import { App } from "./main.jsx";
 import {
   AtlasContext,
   useAtlasAdapter,
+  useAtlasBranding,
   useAtlasController,
   useAtlasManifest,
   useAtlasSelection,
   useAtlasSessionAccess
 } from "./atlasContext.js";
 
-export { useAtlasAdapter, useAtlasController, useAtlasManifest, useAtlasSelection, useAtlasSessionAccess };
+export { useAtlasAdapter, useAtlasBranding, useAtlasController, useAtlasManifest, useAtlasSelection, useAtlasSessionAccess };
 
 export function OntologyAtlas({
   adapter = null,
   sessionAccess = null,
   uiPreset = "workbench",
   initialView = null,
+  branding = null,
   onEvent = null,
   children = null
 }) {
   return (
-    <AtlasProvider adapter={adapter} sessionAccess={sessionAccess} onEvent={onEvent}>
+    <AtlasProvider adapter={adapter} sessionAccess={sessionAccess} branding={branding} onEvent={onEvent}>
       {uiPreset === "headless" ? children : <App initialView={initialView} />}
     </AtlasProvider>
   );
 }
 
-export function AtlasProvider({ adapter = null, sessionAccess = null, onEvent = null, children }) {
+export function AtlasProvider({ adapter = null, sessionAccess = null, branding = null, onEvent = null, children }) {
   const [selection, setSelection] = useState({ target: null });
   const [manifest, setManifest] = useState(null);
   const [resolvedSessionAccess, setResolvedSessionAccess] = useState(sessionAccess);
@@ -115,9 +117,10 @@ export function AtlasProvider({ adapter = null, sessionAccess = null, onEvent = 
       sessionAccess: resolvedSessionAccess,
       manifest,
       selection,
-      controller
+      controller,
+      branding
     }),
-    [adapter, resolvedSessionAccess, manifest, selection, controller]
+    [adapter, resolvedSessionAccess, manifest, selection, controller, branding]
   );
 
   return <AtlasContext.Provider value={value}>{children}</AtlasContext.Provider>;

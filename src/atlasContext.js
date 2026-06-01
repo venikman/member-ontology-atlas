@@ -25,3 +25,12 @@ export function useAtlasManifest() {
 export function useAtlasSessionAccess() {
   return useContext(AtlasContext)?.sessionAccess ?? null;
 }
+
+// Default brand surface for the standalone demo and any consumer that does not
+// pass a branding prop. Consumers white-label by passing `branding` to
+// <OntologyAtlas> / <AtlasProvider>; this hook fails closed to the default.
+export const DEFAULT_ATLAS_BRANDING = { name: "OntoTwin" };
+
+export function useAtlasBranding() {
+  return useContext(AtlasContext)?.branding ?? DEFAULT_ATLAS_BRANDING;
+}

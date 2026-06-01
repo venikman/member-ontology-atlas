@@ -66,11 +66,18 @@ export type AtlasEvent =
   | { type: "session-error"; error: unknown }
   | { type: "search"; query: string }
   | { type: "selection"; target: SelectionTarget };
+export type AtlasBranding = {
+  name?: string;
+  tagline?: string;
+  searchHint?: string;
+  searchPlaceholder?: string;
+};
 export type OntologyAtlasProps = {
   adapter?: AtlasAdapter | null;
   sessionAccess?: AtlasSessionAccess | null;
   uiPreset?: AtlasUiPreset;
   initialView?: AtlasInitialView | null;
+  branding?: AtlasBranding | null;
   onEvent?: (event: AtlasEvent) => void;
   children?: ReactNode;
 };
@@ -78,6 +85,7 @@ export function OntologyAtlas(props: OntologyAtlasProps): ReactElement;
 export function AtlasProvider(props: {
   adapter?: AtlasAdapter | null;
   sessionAccess?: AtlasSessionAccess | null;
+  branding?: AtlasBranding | null;
   onEvent?: (event: AtlasEvent) => void;
   children?: ReactNode;
 }): ReactElement;
@@ -89,6 +97,7 @@ export function useAtlasController(): {
 } | null;
 export function useAtlasManifest(): AtlasManifest | null;
 export function useAtlasSessionAccess(): AtlasSessionAccess | null;
+export function useAtlasBranding(): AtlasBranding;
 export function useAtlasSelection(): { target: SelectionTarget };
 export function createSyntheticDemoAdapter(options?: Record<string, unknown>): AtlasAdapter;
 export function createHttpAtlasAdapter(options: { baseUrl: string; atlasVersion: string; fetchImpl?: typeof fetch }): AtlasAdapter;
