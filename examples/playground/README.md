@@ -39,7 +39,11 @@ const adapter = createSyntheticDemoAdapter();
 // <OntologyAtlas adapter={adapter} branding={{ name: "OntoTwin Atlas" }} />
 ```
 
-To bind a real ontology backend, swap the adapter for
-`createHttpAtlasAdapter({ baseUrl, atlasVersion })` — no UI changes required.
-For Next.js (App Router) adoption, see the "Use in Next.js" section of the
-[root README](../../README.md).
+The synthetic adapter renders a self-contained demo; the visible map, legend,
+and labels come from the library's built-in synthetic taxonomy. Swapping in
+`createHttpAtlasAdapter({ baseUrl, atlasVersion })` binds a real backend for
+governance/auth gating and routes search through the controller, but it does
+**not** by itself repaint the map/legend/labels with your taxonomy — that needs
+the `headless` preset or upstream workbench wiring. See
+[`docs/bundle-adoption.md`](../../docs/bundle-adoption.md) §4 for the exact
+boundary, and the "Use in Next.js" section of the [root README](../../README.md).

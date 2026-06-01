@@ -102,7 +102,7 @@ still needs work — do not promise a no-code taxonomy rebrand.
 
 **To actually show your taxonomy / points, pick one:**
 - **Headless preset (available now):** `uiPreset="headless"` with `AtlasProvider` + the hooks (`useAtlasController`, `useAtlasSelection`, `useAtlasManifest`, `useAtlasAdapter`) and render your own legend / search / list around your adapter.
-- **Upstream wiring (library-core change to request):** make the default workbench consume the manifest for legend/labels, render `search()` results, and draw points from `loadPointTile()`. After that, an adapter swap rebrands and renders real data with no consumer code.
+- **Upstream wiring (library-core change to request):** make the default workbench consume the manifest for legend/labels, render `search()` results, and draw points from `loadPointTile()`. Once that lands, an adapter swap rebrands and renders real data without consumer-side UI work.
 
 White-labeling that *does* work today regardless: the `branding` prop relabels the wordmark, the search hint/placeholder, and the search field's accessible name.
 
