@@ -47,7 +47,7 @@
     "prepack": "npm run build:lib",
     "bundle": "npm run build:lib && node scripts/makeBundle.mjs",
     "pack:local": "npm pack --dry-run",
-    "test": "node --test src/adapters.test.js src/atlasInteraction.test.js src/atlasLabels.test.js src/atlasLookup.test.js src/atlasManifest.test.js src/memberAtlas.test.js src/docsContract.test.js && vitest run src/*.test.jsx",
+    "test": "node --test src/adapters.test.js src/atlasInteraction.test.js src/atlasLabels.test.js src/atlasLookup.test.js src/atlasManifest.test.js src/memberAtlas.test.js src/atlasDataset.test.js src/docsContract.test.js && vitest run src/*.test.jsx",
     "test:docs": "node --test src/docsContract.test.js"
   },
   "peerDependencies": {

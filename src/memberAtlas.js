@@ -837,3 +837,252 @@ export function findFamily(query) {
 export function formatInteger(value) {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(value);
 }
+
+// --- Adapter-driven dataset assembly (schema-tolerant) -----------------------
+//
+// buildAtlasDataFromPoints() turns an arbitrary, render-safe point set from a
+// production AtlasAdapter into the SAME struct-of-arrays the workbench renderer
+// consumes from generateAtlasData(). It is intentionally tolerant of input
+// shape ("prepare for any"): coordinates may be {x,y}, [x,y], or {lng,lat}; the
+// group/cluster may arrive under several key names or as a numeric index.
+// Incoming coordinates are rescaled into the renderer's internal world span, so
+// the camera, zoom limits, spatial hit-test grid, and label sizing — all tuned
+// to the synthetic scale — behave identically on real data.
+//
+// generateAtlasData() is deliberately left untouched; the synthetic demo path
+// (and its tests) are unaffected.
+
+const ADAPTER_WORLD_HALF_EXTENT = 300; // matches the synthetic coordinate scale
+const ADAPTER_CELL_SIZE = 9; // matches generateAtlasData's spatial-grid cell
+
+function clampByte(value, fallback) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) {
+    return fallback;
+  }
+  return Math.max(0, Math.min(255, Math.round(num)));
+}
+
+function readPointXY(point) {
+  if (Array.isArray(point)) {
+    return { x: Number(point[0]) || 0, y: Number(point[1]) || 0 };
+  }
+  if (point && Array.isArray(point.coordinates)) {
+    return { x: Number(point.coordinates[0]) || 0, y: Number(point.coordinates[1]) || 0 };
+  }
+  const x = point?.x ?? point?.lng ?? point?.longitude ?? point?.cx ?? 0;
+  const y = point?.y ?? point?.lat ?? point?.latitude ?? point?.cy ?? 0;
+  return { x: Number(x) || 0, y: Number(y) || 0 };
+}
+
+function readPointGroupToken(point) {
+  if (Array.isArray(point)) {
+    return point.length > 2 ? point[2] : null;
+  }
+  return (
+    point?.group_token ?? point?.groupToken ?? point?.group_id ?? point?.groupId ??
+    point?.group ?? point?.cluster_id ?? point?.clusterId ?? point?.key ?? null
+  );
+}
+
+// Resolve the cluster/group descriptor set the renderer indexes by cluster id.
+// Synthetic or absent manifest -> the built-in ONTOLOGY_CLUSTERS. A real
+// manifest -> descriptors derived from its non-family groups (tolerant of
+// partial label/color/family fields). Returned descriptors are fresh objects so
+// buildAtlasDataFromPoints can attach centroid anchors without mutating the
+// shared synthetic constant.
+export function resolveAtlasClusters(manifest) {
+  if (!manifest || manifest.sourceKind === "synthetic-demo" || !Array.isArray(manifest.groups)) {
+    return ONTOLOGY_CLUSTERS;
+  }
+  const nonFamily = manifest.groups.filter((group) => group && group.kind && group.kind !== "family");
+  const groups = nonFamily.length ? nonFamily : manifest.groups.filter(Boolean);
+  if (!groups.length) {
+    return ONTOLOGY_CLUSTERS;
+  }
+  const palette = ONTOLOGY_CLUSTERS.map((cluster) => cluster.color);
+  const labelByGroup = new Map();
+  (Array.isArray(manifest.labels) ? manifest.labels : []).forEach((label) => {
+    const groupId = label?.target_group_id ?? label?.group_id;
+    const text = label?.short_map_label ?? label?.label;
+    if (groupId != null && text) {
+      labelByGroup.set(String(groupId), String(text));
+    }
+  });
+  return groups.map((group, index) => {
+    const key = String(group.group_id ?? group.id ?? group.key ?? `group-${index}`);
+    const label = group.label ?? labelByGroup.get(key) ?? key;
+    const family = group.family ?? group.family_label ?? group.parent_group_id ?? group.kind ?? "Group";
+    const color = typeof group.color === "string" ? group.color : palette[index % palette.length];
+    const terms = Array.isArray(group.search_terms)
+      ? group.search_terms
+      : Array.isArray(group.terms)
+        ? group.terms
+        : [];
+    return {
+      key,
+      groupId: key,
+      label: String(label),
+      family: String(family),
+      color,
+      cx: 0,
+      cy: 0,
+      spread: 40,
+      terms
+    };
+  });
+}
+
+export function buildAtlasDataFromPoints(rawPoints, options = {}) {
+  const clusters = Array.isArray(options.clusters) && options.clusters.length ? options.clusters : ONTOLOGY_CLUSTERS;
+  const points = Array.isArray(rawPoints) ? rawPoints : [];
+  const safeCount = points.length;
+  const clusterCount = clusters.length;
+  const families = Array.from(new Set(clusters.map((cluster) => cluster.family).filter((family) => family != null)));
+
+  const indexByToken = new Map();
+  clusters.forEach((cluster, index) => {
+    [cluster.key, cluster.groupId, cluster.group_id, cluster.id, cluster.label].forEach((token) => {
+      if (token != null && !indexByToken.has(String(token))) {
+        indexByToken.set(String(token), index);
+      }
+    });
+  });
+  const resolveClusterIndex = (point) => {
+    const numeric = Number.isInteger(point?.cluster)
+      ? point.cluster
+      : Number.isInteger(point?.clusterIndex)
+        ? point.clusterIndex
+        : null;
+    if (numeric != null && numeric >= 0 && numeric < clusterCount) {
+      return numeric;
+    }
+    const token = readPointGroupToken(point);
+    if (token != null && indexByToken.has(String(token))) {
+      return indexByToken.get(String(token));
+    }
+    return 0;
+  };
+
+  // Pass 1: read raw coords + clusters, track raw bounds for rescale.
+  const rawX = new Float64Array(safeCount);
+  const rawY = new Float64Array(safeCount);
+  const cluster = new Uint16Array(safeCount);
+  let rawMinX = Infinity;
+  let rawMinY = Infinity;
+  let rawMaxX = -Infinity;
+  let rawMaxY = -Infinity;
+  for (let i = 0; i < safeCount; i += 1) {
+    const { x: px, y: py } = readPointXY(points[i]);
+    rawX[i] = px;
+    rawY[i] = py;
+    cluster[i] = clusterCount ? Math.max(0, Math.min(clusterCount - 1, resolveClusterIndex(points[i]))) : 0;
+    if (px < rawMinX) rawMinX = px;
+    if (py < rawMinY) rawMinY = py;
+    if (px > rawMaxX) rawMaxX = px;
+    if (py > rawMaxY) rawMaxY = py;
+  }
+  const rawWidth = Number.isFinite(rawMaxX - rawMinX) ? rawMaxX - rawMinX : 0;
+  const rawHeight = Number.isFinite(rawMaxY - rawMinY) ? rawMaxY - rawMinY : 0;
+  const scale = (2 * ADAPTER_WORLD_HALF_EXTENT) / Math.max(rawWidth, rawHeight, 1e-9);
+  const rawCenterX = Number.isFinite(rawMinX) ? (rawMinX + rawMaxX) / 2 : 0;
+  const rawCenterY = Number.isFinite(rawMinY) ? (rawMinY + rawMaxY) / 2 : 0;
+
+  // Pass 2: rescale + assemble the struct-of-arrays.
+  const x = new Float32Array(safeCount);
+  const y = new Float32Array(safeCount);
+  const docIndex = new Uint32Array(safeCount);
+  const acuity = new Uint8Array(safeCount);
+  const continuity = new Uint8Array(safeCount);
+  const clusterCounts = new Uint32Array(clusterCount);
+  const clusterSumX = new Float64Array(clusterCount);
+  const clusterSumY = new Float64Array(clusterCount);
+  const filterCounts = Object.fromEntries(FILTER_KEYS.map((key) => [key, 0]));
+  const rawClusterIndexes = clusters.map(() => []);
+  const rawFamilyIndexes = new Map(families.map((family) => [family, []]));
+  const familyBounds = new Map(families.map((family) => [family, makeEmptyBounds()]));
+  const spatialIndex = new Map();
+  const bounds = makeEmptyBounds();
+
+  for (let i = 0; i < safeCount; i += 1) {
+    const px = (rawX[i] - rawCenterX) * scale;
+    const py = (rawY[i] - rawCenterY) * scale;
+    const clusterIndex = cluster[i];
+    const point = points[i];
+    const pointAcuity = clampByte(point?.acuity, 58);
+    const pointContinuity = clampByte(point?.continuity, 62);
+    x[i] = px;
+    y[i] = py;
+    docIndex[i] = Number.isInteger(point?.docIndex) ? point.docIndex : i;
+    acuity[i] = pointAcuity;
+    continuity[i] = pointContinuity;
+    clusterCounts[clusterIndex] += 1;
+    clusterSumX[clusterIndex] += px;
+    clusterSumY[clusterIndex] += py;
+    if (pointAcuity >= 84) filterCounts["high-acuity"] += 1;
+    if (pointContinuity <= 45) filterCounts["continuity-risk"] += 1;
+    if (pointAcuity >= 76 && pointContinuity <= 56) filterCounts["complex-care"] += 1;
+    rawClusterIndexes[clusterIndex].push(i);
+    const family = clusters[clusterIndex]?.family;
+    if (family != null && rawFamilyIndexes.has(family)) {
+      rawFamilyIndexes.get(family).push(i);
+      addBounds(familyBounds.get(family), { x: px, y: py });
+    }
+    addBounds(bounds, { x: px, y: py });
+    addSpatialPoint(spatialIndex, { x: px, y: py }, i, ADAPTER_CELL_SIZE);
+  }
+
+  // Attach centroid anchors so clusterAnchorForView / cameraForCluster aim at
+  // real regions. Never mutate the shared synthetic ONTOLOGY_CLUSTERS constant.
+  if (clusters !== ONTOLOGY_CLUSTERS) {
+    clusters.forEach((descriptor, index) => {
+      const count = clusterCounts[index];
+      if (count > 0) {
+        descriptor.cx = clusterSumX[index] / count;
+        descriptor.cy = clusterSumY[index] / count;
+      }
+    });
+  }
+
+  const finalizedBounds = finalizeBounds(bounds);
+  const compactIndex = compactSpatialIndex(spatialIndex);
+  const boundsByMode = Object.fromEntries(ATLAS_VIEW_MODES.map((mode) => [mode, { ...finalizedBounds }]));
+  const spatialIndexes = Object.fromEntries(ATLAS_VIEW_MODES.map((mode) => [mode, compactIndex]));
+  const familyBoundsByMode = Object.fromEntries(
+    ATLAS_VIEW_MODES.map((mode) => [
+      mode,
+      Object.fromEntries(families.map((family) => [family, finalizeBounds(familyBounds.get(family), finalizedBounds)]))
+    ])
+  );
+  const corpusCount = Math.max(safeCount, Math.round(Number(options.corpusCount) || safeCount));
+
+  return {
+    count: safeCount,
+    sampleCount: safeCount,
+    corpusCount,
+    corpusScale: safeCount > 0 ? corpusCount / safeCount : 1,
+    x,
+    y,
+    docIndex,
+    cluster,
+    acuity,
+    continuity,
+    clusterCounts,
+    clusterCorpusCounts:
+      corpusCount > safeCount
+        ? scaleCountsToCorpus(clusterCounts, Math.max(1, safeCount), corpusCount)
+        : Uint32Array.from(clusterCounts),
+    visibleIndexes: makeBudgetedIndexes(safeCount, 750_000),
+    indexesByCluster: rawClusterIndexes.map((indexes) => Uint32Array.from(indexes)),
+    indexesByFamily: Object.fromEntries(
+      Array.from(rawFamilyIndexes, ([family, indexes]) => [family, Uint32Array.from(indexes)])
+    ),
+    boundsByMode,
+    familyBoundsByMode,
+    filterCounts,
+    cellSize: ADAPTER_CELL_SIZE,
+    spatialIndex: compactIndex,
+    spatialIndexes,
+    source: "adapter"
+  };
+}
