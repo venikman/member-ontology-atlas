@@ -2,6 +2,14 @@
 
 This project builds a local OntoTwin atlas for a health-insurance ontology. It is prepared for a deterministic synthetic corpus of 68,000,000 embedded ontology documents while keeping a 1,000,000-point browser-side interaction sample. No protected health information is generated, fetched, stored, or transmitted.
 
+## Live demo
+
+A synthetic, no-PHI demo is published to GitHub Pages on every push to `main`:
+
+**https://venikman.github.io/member-ontology-atlas/**
+
+The deployed demo uses only deterministic synthetic data — no backend, no real ontology, and no protected health information. The deploy workflow is `.github/workflows/deploy-pages.yml`; enable it once under **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+
 ## Product anatomy
 
 This prototype recreates the anatomy of a dense, zoomable semantic atlas — a browser "map" of a large embedded corpus — and makes the application shell OntoTwin-specific:
