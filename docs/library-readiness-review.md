@@ -791,7 +791,7 @@ The `workbench` preset now renders real adapter data: `resolveAtlasClusters` + `
 
 Validation after workbench adapter wiring:
 
-- `npm test`: passed 41 Node tests and 18 Vitest tests.
+- `npm test`: passed 42 Node tests and 18 Vitest tests.
 - `npm run build`: passed app and library builds.
 
 ## Readiness Score

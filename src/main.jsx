@@ -245,6 +245,13 @@ function screenToWorld(point, transform, camera) {
 }
 
 function projectPoint(data, index, viewMode) {
+  // Adapter data is already in world space and carries no synthetic lens
+  // semantics, so reproject to identity. Non-ontology lenses must not index the
+  // synthetic cluster table with adapter cluster indices (which can exceed the
+  // synthetic taxonomy length and would otherwise throw).
+  if (data.source === "adapter") {
+    return { x: data.x[index], y: data.y[index] };
+  }
   return projectMemberCoordinates(
     {
       x: data.x[index],

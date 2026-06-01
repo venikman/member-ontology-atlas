@@ -648,7 +648,7 @@ Wired the `workbench` preset to render real adapter data. A schema-tolerant `res
 
 Validation after workbench adapter wiring:
 
-- `npm test`: passed 41 Node tests and 18 Vitest tests.
+- `npm test`: passed 42 Node tests and 18 Vitest tests.
 - `npm run build`: passed app and library builds.
 
 ### Pending Subagents

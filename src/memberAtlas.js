@@ -514,6 +514,12 @@ export function embeddingVectorForMember(index) {
 }
 
 export function projectMemberCoordinates({ x, y, clusterIndex, acuity, continuity }, viewMode) {
+  // Coverage/Work/FPF read synthetic cluster metadata by index; if the index is
+  // out of range (e.g. adapter data with more groups than the synthetic
+  // taxonomy), fall back to identity instead of throwing on an undefined cluster.
+  if ((viewMode === "coverage" || viewMode === "work" || viewMode === "fpf") && !ONTOLOGY_CLUSTERS[clusterIndex]) {
+    return { x, y };
+  }
   if (viewMode === "claims") {
     return {
       x: x * 0.52 + (acuity - 58) * 3.2,

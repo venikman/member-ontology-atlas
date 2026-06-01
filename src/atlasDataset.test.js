@@ -5,7 +5,8 @@ import {
   ATLAS_VIEW_MODES,
   FILTER_KEYS,
   resolveAtlasClusters,
-  buildAtlasDataFromPoints
+  buildAtlasDataFromPoints,
+  projectMemberCoordinates
 } from "./memberAtlas.js";
 import { buildAtlasManifest } from "./atlasManifest.js";
 
@@ -138,6 +139,22 @@ test("buildAtlasDataFromPoints attaches centroids without mutating the synthetic
   buildAtlasDataFromPoints([{ x: 9, y: 9, cluster: 0 }], { clusters: ONTOLOGY_CLUSTERS });
   assert.equal(ONTOLOGY_CLUSTERS[0].cx, eligibilityCx, "synthetic constant must not be mutated");
   assert.equal(ONTOLOGY_CLUSTERS[0].cy, eligibilityCy);
+});
+
+test("projectMemberCoordinates falls back to identity for out-of-range clusters", () => {
+  // Adapter data can have more groups than the synthetic taxonomy; the lens
+  // projectors must not throw when handed a cluster index past its end.
+  const farIndex = ONTOLOGY_CLUSTERS.length + 50;
+  for (const mode of ["coverage", "work", "fpf"]) {
+    assert.deepEqual(
+      projectMemberCoordinates({ x: 12, y: -7, clusterIndex: farIndex, acuity: 58, continuity: 62 }, mode),
+      { x: 12, y: -7 },
+      `${mode} returns identity for an out-of-range cluster`
+    );
+  }
+  // In-range indices still project (no behavior change for synthetic data).
+  const inRange = projectMemberCoordinates({ x: 12, y: -7, clusterIndex: 0, acuity: 58, continuity: 62 }, "coverage");
+  assert.ok(Number.isFinite(inRange.x) && Number.isFinite(inRange.y));
 });
 
 test("buildAtlasDataFromPoints is empty-safe and defaults to the synthetic clusters", () => {
