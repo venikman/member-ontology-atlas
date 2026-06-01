@@ -2,7 +2,7 @@
 
 Bounded context: OntoTwin atlas over an existing health-insurance ontology corpus.
 
-This contract defines the adapter between the production ontology corpus and a Nomic-style atlas UI. It is not the ontology schema, embedding job, projection job, or browser implementation. The adapter maps existing corpus facts into versioned atlas artifacts without changing source identifiers, groups, labels, or record types to fit the prototype.
+This contract defines the adapter between the production ontology corpus and a dense semantic atlas UI. It is not the ontology schema, embedding job, projection job, or browser implementation. The adapter maps existing corpus facts into versioned atlas artifacts without changing source identifiers, groups, labels, or record types to fit the prototype.
 
 Use `docs/production-manifest-schema.md` as the canonical schema checklist for production manifests. This contract explains the boundary; the schema document names the required privacy, access-control, audit, cache, retention, source-field mapping, and deployment-gate fields.
 

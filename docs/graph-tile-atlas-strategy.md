@@ -20,7 +20,7 @@ The browser must not project or render 68 million raw documents at once. The fea
 
 ### Evidence
 
-Completion evidence must include graph metrics, projection metrics, tile budgets, browser interaction checks, and domain review. Visual resemblance to Nomic Atlas is useful product feedback, not proof.
+Completion evidence must include graph metrics, projection metrics, tile budgets, browser interaction checks, and domain review. Visual resemblance to a reference semantic atlas is useful product feedback, not proof.
 
 ## Production Pipeline
 
@@ -41,7 +41,7 @@ ontology documents
 
 ## Candidate Methods
 
-- `openTSNE` or `FIt-SNE` over 1M-5M landmarks for the most Nomic-like island structure.
+- `openTSNE` or `FIt-SNE` over 1M-5M landmarks for the most pronounced island structure.
 - `UMAP` or `cuML UMAP` as the operational baseline because it is graph-native and supports a clearer update path.
 - `PaCMAP` and `TriMap` as challengers for global topology on representative samples.
 - `Leiden` for community hierarchy; `HDBSCAN` for density/noise diagnostics and local validation.

@@ -1,11 +1,11 @@
 ---
 name: ontotwin-atlas-styling
-description: Use when Claude Code is changing OntoTwin/Nomic-style atlas visuals, lenses, point styling, labels, rails, responsive behavior, or analyst workflow UI.
+description: Use when Claude Code is changing OntoTwin dense semantic atlas visuals, lenses, point styling, labels, rails, responsive behavior, or analyst workflow UI.
 ---
 
 # OntoTwin Atlas Styling
 
-Use this project skill when the task changes visual styling, Nomic-like map fidelity, lens presets, point colors, label rendering, sidecar layout, search/finder placement, table drawer, responsive behavior, or analyst workflow UI.
+Use this project skill when the task changes visual styling, dense semantic map fidelity, lens presets, point colors, label rendering, sidecar layout, search/finder placement, table drawer, responsive behavior, or analyst workflow UI.
 
 Portability level: harness-specific. The styling and verification checklist is portable, but the invocation examples, `.claude/skills/` location, and subagent names are Claude Code project conventions.
 
@@ -43,7 +43,7 @@ Read these before editing:
 Preserve this product anatomy unless the task explicitly changes it:
 
 - full white atlas map as the primary surface
-- dense tiny multicolor points with Nomic-like island and bridge feel
+- dense tiny multicolor points with an island and bridge feel
 - dark green finder/header treatment
 - left/top command affordance that does not compete with the map
 - right sidecar for inspect/view/settings instead of scattered floating panels
@@ -54,9 +54,9 @@ Preserve this product anatomy unless the task explicitly changes it:
 
 Style is allowed to improve fidelity and usability, but it must not imply production evidence that the data path has not proven.
 
-## Nomic Fidelity Rubric
+## Atlas Fidelity Rubric
 
-Reference plane: `https://atlas.nomic.ai/data/hivemind/pubmed-to-8-27-2024/map`, checked for this repo on 2026-05-31 as a visual product reference only. It is not proof of OntoTwin ontology, graph, count, privacy, or backend performance.
+Reference plane: the dense semantic-atlas visual pattern (a white map of tiny multicolor points with shadowed region labels), used as a visual product reference only. It is not proof of OntoTwin ontology, graph, count, privacy, or backend performance.
 
 For readiness claims, capture and compare:
 
@@ -149,7 +149,7 @@ After visual or interaction edits, verify the affected subset and report exact s
 ```text
 /ontotwin-atlas-styling
 
-Task: make the local atlas closer to the Nomic reference while preserving OntoTwin workflow clarity.
+Task: make the local atlas closer to the dense semantic-atlas reference while preserving OntoTwin workflow clarity.
 
 Use active FPF selectors A.7, A.15, E.10, E.10.D2, and F.18.
 Treat styling as description/specification, not production evidence.

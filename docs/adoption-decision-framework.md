@@ -1,6 +1,6 @@
 # OntoTwin Adoption Decision Framework
 
-Bounded context: adopting the OntoTwin/Nomic-style atlas pattern for a real job setting where the source ontology, vectorization process, security constraints, and scale may differ from this local prototype.
+Bounded context: adopting the OntoTwin dense semantic atlas pattern for a real job setting where the source ontology, vectorization process, security constraints, and scale may differ from this local prototype.
 
 This document is a handoff brief for a later Claude or Codex agent. Its job is to help the agent choose the right representation path without mistaking the current synthetic demo for the production math.
 
@@ -22,9 +22,9 @@ Default pick for a first production pilot:
 
 - Use the existing production embeddings if they already exist and can be validated against the job task.
 - Build an approximate-nearest-neighbor graph on normalized vectors.
-- Compare UMAP as the operational baseline against a t-SNE or openTSNE landmark challenger for Nomic-like visual fidelity.
+- Compare UMAP as the operational baseline against a t-SNE or openTSNE landmark challenger for dense-atlas visual fidelity.
 - Use Leiden for graph community hierarchy and HDBSCAN for density/noise diagnostics where useful.
-- Render with a tile-first scatterplot path, using Deepscatter or an equivalent WebGL tile renderer if license and deployment constraints allow it.
+- Render with a tile-first scatterplot path, using a WebGL tile renderer if license and deployment constraints allow it.
 - Gate the decision on metrics and domain review, not visual resemblance alone.
 
 Do not make the real ontology conform to the prototype. Make the atlas adapter conform to the real ontology.
@@ -60,7 +60,7 @@ The FPF MCP lookup returned these relevant grounded constraints:
 - Synthetic demo vectors and coordinates must never be used as production evidence.
 - Source identifiers, record types, names, groups, and metadata remain owned by the production ontology.
 - Canonical record IDs, member IDs, display IDs, embeddings, raw document text, protected metadata, and rich details should not be placed in public point tiles.
-- Commercial adoption must clear renderer and model licenses. Treat Deepscatter as a reference or benchmark until legal review approves its license for the job context.
+- Commercial adoption must clear renderer and model licenses. Treat any third-party WebGL tile renderer as a reference or benchmark until legal review approves its license for the job context.
 - Protected health information (PHI) and personally identifiable information (PII) must stay out of public tiles, client logs, screenshots, and export defaults.
 - Counts must declare whether they are exact, aggregate, sampled, estimated, or loaded-tile counts, and whether suppression, rounding, noise, or minimum-cell thresholds have been applied.
 - Production connectors must fail closed when no count disclosure policy is configured. The policy must be supplied by the adopting job context; this prototype must not invent a default k value.
@@ -149,7 +149,7 @@ Stop or replan if:
 Options:
 
 - UMAP for graph-native operational baseline and update path.
-- openTSNE or FIt-SNE for Nomic-like island visual structure on landmarks.
+- openTSNE or FIt-SNE for pronounced island visual structure on landmarks.
 - PaCMAP or TriMap as challengers for global topology.
 - Force layout only for explicit relationship graphs, not embedding-atlas geometry.
 - PCA only as a diagnostic baseline, not the main semantic atlas.
@@ -204,7 +204,7 @@ Stop or replan if:
 
 Options:
 
-- Deepscatter or equivalent WebGL tile renderer.
+- A WebGL tile renderer.
 - Custom vector tiles for point data.
 - Density raster tiles at low zoom, point tiles at high zoom.
 - Static tiles for a frozen atlas, backend tiles for controlled data.
@@ -214,7 +214,7 @@ Pick:
 - Use density tiles for low zoom, point tiles for high zoom, and label tiles with zoom thresholds.
 - Keep only render-safe fields in public point tiles: tile-local opaque IDs, coordinates, opaque style/group/label tokens, and privacy-filtered aggregate counts.
 - Use secured APIs for exact detail, table, lasso refinement, and export.
-- If the job context is commercial, do not assume Deepscatter can ship as-is. Use it as a product/technical reference until license review approves it, or select a compatible in-house or commercial WebGL tile renderer.
+- If the job context is commercial, do not assume a third-party WebGL tile renderer can ship as-is. Use it as a product/technical reference until license review approves it, or select a compatible in-house or commercial WebGL tile renderer.
 
 Evidence gate:
 
@@ -372,8 +372,6 @@ Production readiness requires evidence for each layer:
 
 - Local repo: `README.md`, `docs/atlas-adapter-contract.md`, `docs/atlas-configuration-boundaries.md`, `docs/graph-tile-atlas-strategy.md`, and `src/memberAtlas.js`.
 - FPF MCP: fresh local vectorless index; grounded IDs `E.10`, `A.15`, and `F.18`.
-- Nomic Atlas technical report: `https://static.nomic.ai/atlas_tech_report.pdf`
-- Deepscatter documentation: `https://nomic-ai.github.io/deepscatter/`
 - UMAP documentation: `https://umap-learn.readthedocs.io/en/latest/how_umap_works.html`
 - Faiss documentation: `https://faiss.ai/`
 - scikit-learn trustworthiness metric: `https://scikit-learn.org/stable/modules/generated/sklearn.manifold.trustworthiness.html`

@@ -1,6 +1,6 @@
 # Library Readiness Review
 
-Bounded context: current readiness of `/Users/stas-studio/Documents/nomic` for Claude Code agents to adopt, extract, or validate the OntoTwin atlas as a reusable library.
+Bounded context: current readiness of the local repository working tree for Claude Code agents to adopt, extract, or validate the OntoTwin atlas as a reusable library.
 
 Date: 2026-05-31.
 
@@ -69,7 +69,7 @@ Real subagents ran after the usage window reopened:
 
 - Library boundary review: no actionable documentation findings; readiness stayed blocked on package split, fresh playground install, public export proof, package build, real review, and autoreview.
 - Mapping/adapter review: found that disclosure, auth, audit, cache, retention, count-response shape, source-field mapping, synthetic adapter boundary, and FPF crosswalk needed stronger schema guidance.
-- Styling/workflow review: found that Nomic visual fidelity, `390x844` mobile proof, finder command-wrapper behavior, and static-only reviewer limits needed clearer evidence routes.
+- Styling/workflow review: found that dense-atlas visual fidelity, `390x844` mobile proof, finder command-wrapper behavior, and static-only reviewer limits needed clearer evidence routes.
 - Privacy/security/deployment review: found that public tile group/label/style fields needed opaque render tokens, auth/audit/cache/retention needed manifest fields, and deployment readiness needed operational approval gates.
 
 Fixes applied:
@@ -77,7 +77,7 @@ Fixes applied:
 - Added `docs/production-manifest-schema.md` as the canonical production schema checklist.
 - Bound the synthetic manifest and manifest tests to disclosure, access-control, audit, cache, retention, deployment-gate, count-response, and public tile schema fields.
 - Updated adapter, strategy, adoption, graph/tile, and configuration docs to require opaque public tile tokens, uniform count response shape, source-field mapping, and deployment-gate proof.
-- Added Nomic reference fidelity and mobile `390x844` proof routes to `docs/demo-playbook.md` and `.claude/skills/ontotwin-atlas-styling/SKILL.md`.
+- Added atlas reference fidelity and mobile `390x844` proof routes to `docs/demo-playbook.md` and `.claude/skills/ontotwin-atlas-styling/SKILL.md`.
 - Clarified finder command wrappers versus unsupported analyst questions.
 - Clarified that `analyst-workflow-ui-reviewer` is static-only unless the coordinating session supplies runtime browser evidence.
 - Defined FBF as a local reporting wrapper over FPF in `docs/claude-code-subagent-interest-model.md`.
@@ -93,7 +93,7 @@ Validation after Round 2 fixes:
 
 Real subagents re-reviewed the Round 2 fixes:
 
-- Styling/workflow re-review: no P0/P1/P2 findings. The Nomic fidelity rubric, `390x844` proof route, finder search contract, and static-only reviewer boundary were accepted for documentation readiness.
+- Styling/workflow re-review: no P0/P1/P2 findings. The atlas fidelity rubric, `390x844` proof route, finder search contract, and static-only reviewer boundary were accepted for documentation readiness.
 - QA/evidence re-review: no findings. The repo does not overclaim package installability, local validation is separated from external review evidence, and the `4/5` documentation-readiness score remains appropriate.
 - Mapping/privacy/security re-review: found remaining P2 contract gaps in synthetic public-tile forbidden fields, manifest governance test coverage, and copied manifest skeleton completeness.
 

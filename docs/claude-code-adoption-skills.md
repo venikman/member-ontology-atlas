@@ -1,6 +1,6 @@
 # Claude Code Adoption Skills
 
-Bounded context: Claude Code agents adopting the OntoTwin atlas library, ontology mapping, and Nomic-style atlas UI from this repository.
+Bounded context: Claude Code agents adopting the OntoTwin atlas library, ontology mapping, and dense semantic atlas UI from this repository.
 
 Claude Code project skills live in `.claude/skills/<skill-name>/SKILL.md`. The skill directory name is the slash command name. The official Claude Code skills documentation describes project skills at `.claude/skills/<skill-name>/SKILL.md`, Markdown plus YAML frontmatter, optional supporting files, and automatic discovery from project directories.
 
@@ -38,7 +38,7 @@ Minimum FPF selectors used by the skills:
 | --- | --- | --- |
 | `/ontotwin-library-adoption` | React package extraction, installable API, playground adoption, HTTP/synthetic adapters | `package.json`, `vite.lib.config.js`, `src/index.js`, `src/index.d.ts`, `src/library.jsx`, `src/adapters.js`, `docs/react-library-representation-strategy.md`, `docs/atlas-adapter-contract.md`, `src/main.jsx`, `src/atlasManifest.js` |
 | `/ontotwin-atlas-mapping` | Ontology manifest mapping, groups, labels, aliases, counts, tiles, graph/projection artifacts, typed APIs | `docs/atlas-adapter-contract.md`, `docs/production-manifest-schema.md`, `docs/atlas-configuration-boundaries.md`, `docs/graph-tile-atlas-strategy.md`, `src/memberAtlas.js` |
-| `/ontotwin-atlas-styling` | Nomic-like visual fidelity, lenses, CSS, labels, sidecar, table drawer, responsive UI | `docs/demo-playbook.md`, `docs/lens-options.md`, `src/styles.css`, `src/main.jsx`, `src/atlasLabels.js` |
+| `/ontotwin-atlas-styling` | Dense-atlas visual fidelity, lenses, CSS, labels, sidecar, table drawer, responsive UI | `docs/demo-playbook.md`, `docs/lens-options.md`, `src/styles.css`, `src/main.jsx`, `src/atlasLabels.js` |
 
 These skills load procedures and examples. The existing `.claude/agents/` files remain the focused reviewer coverage model. Use skills to shape the main Claude Code work, then invoke subagents for the interests affected by the change.
 
@@ -74,10 +74,10 @@ Styling and workflow:
 ```text
 /ontotwin-atlas-styling
 
-Task: make the local atlas closer to the Nomic reference while preserving OntoTwin workflow clarity.
+Task: make the local atlas closer to the dense semantic-atlas reference while preserving OntoTwin workflow clarity.
 Treat styling as description/specification, not production evidence.
 Preserve clickable labels, one search surface, right sidecar workflow, table drawer, lenses, and mobile 390 px usability.
-Use the Nomic reference fidelity rubric in docs/demo-playbook.md and capture desktop plus 390x844 evidence.
+Use the atlas reference fidelity rubric in docs/demo-playbook.md and capture desktop plus 390x844 evidence.
 Invoke analyst-workflow-ui-reviewer and qa-evidence-gate-reviewer before closing.
 ```
 
@@ -91,7 +91,7 @@ Close an adoption or styling task only with current proof:
 - local pack/install smoke from the package tarball
 - fresh React playground build importing only `@ontotwin/atlas-react` and `@ontotwin/atlas-react/styles.css`
 - browser checks that match the changed UI surface
-- Nomic-style visual claims include the reference artifact, screenshot set, and mobile `390x844` proof route from `docs/demo-playbook.md`
+- Dense-atlas visual claims include the reference pattern, screenshot set, and mobile `390x844` proof route from `docs/demo-playbook.md`
 - subagent reports for affected interests
 - autoreview clean result after non-trivial edits
 - publication/license gate records `license` metadata and the user's chosen publish policy

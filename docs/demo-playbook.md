@@ -30,9 +30,9 @@ The current app has local unit-test and production-build evidence. Manual/browse
 
 Use the checks below as the current evidence path.
 
-## Nomic Reference Fidelity Rubric
+## Atlas Reference Fidelity Rubric
 
-Reference artifact: `https://atlas.nomic.ai/data/hivemind/pubmed-to-8-27-2024/map`, checked for this repo on 2026-05-31 as the visual reference plane only. Visual resemblance is product feedback, not production evidence for ontology accuracy, graph quality, count accuracy, privacy, or backend performance.
+Reference artifact: the dense semantic-atlas visual pattern (a white map of tiny multicolor points with shadowed region labels), used as the visual reference plane only. Visual resemblance is product feedback, not production evidence for ontology accuracy, graph quality, count accuracy, privacy, or backend performance.
 
 Required screenshots for a styling-readiness report:
 
@@ -53,7 +53,7 @@ Compare against these criteria:
 - zoom and pan preserve the selected point or region without blank-canvas states
 - mobile controls do not overlap, clip text, or hide the map after the rail collapses
 
-Fail the visual closeout if screenshots are missing, if only one viewport was checked, or if the report treats the Nomic reference as evidence that the OntoTwin data path is production-ready.
+Fail the visual closeout if screenshots are missing, if only one viewport was checked, or if the report treats the visual reference as evidence that the OntoTwin data path is production-ready.
 
 ## Finder Search Contract
 

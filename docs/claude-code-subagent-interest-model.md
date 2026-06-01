@@ -56,7 +56,7 @@ These project skills are represented in `.claude/skills/`. Skills load the main 
 | --- | --- | --- |
 | `/ontotwin-library-adoption` | Extracting or adopting the atlas as an installable React library | Library-owned behavior versus production-owned data jobs, governance, auth, privacy, and deployment |
 | `/ontotwin-atlas-mapping` | Binding a real ontology corpus to manifests, groups, labels, counts, search, tiles, graph/projection artifacts, and APIs | Thing, description, specification, work, and evidence |
-| `/ontotwin-atlas-styling` | Changing Nomic-style visual fidelity, CSS, lenses, labels, sidecar, table drawer, responsive behavior, or analyst workflow UI | Styling and UI specification versus production data evidence |
+| `/ontotwin-atlas-styling` | Changing dense-atlas visual fidelity, CSS, lenses, labels, sidecar, table drawer, responsive behavior, or analyst workflow UI | Styling and UI specification versus production data evidence |
 
 Use `docs/claude-code-adoption-skills.md` for skill invocation examples and FPF selector grounding. Skills load the main Claude Code procedure; subagents review from focused interests.
 
