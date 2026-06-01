@@ -920,6 +920,9 @@ export function resolveAtlasClusters(manifest) {
     const label = group.label ?? labelByGroup.get(key) ?? key;
     const family = group.family ?? group.family_label ?? group.parent_group_id ?? group.kind ?? "Group";
     const color = typeof group.color === "string" ? group.color : palette[index % palette.length];
+    // Public render-safe tiles reference groups by an opaque token, not the
+    // source group id; capture it so tile points can map back to this cluster.
+    const token = group.group_token ?? group.groupToken ?? group.token ?? group.render_token ?? group.renderToken ?? null;
     const terms = Array.isArray(group.search_terms)
       ? group.search_terms
       : Array.isArray(group.terms)
@@ -928,6 +931,7 @@ export function resolveAtlasClusters(manifest) {
     return {
       key,
       groupId: key,
+      token,
       label: String(label),
       family: String(family),
       color,
@@ -948,7 +952,7 @@ export function buildAtlasDataFromPoints(rawPoints, options = {}) {
 
   const indexByToken = new Map();
   clusters.forEach((cluster, index) => {
-    [cluster.key, cluster.groupId, cluster.group_id, cluster.id, cluster.label].forEach((token) => {
+    [cluster.key, cluster.groupId, cluster.group_id, cluster.id, cluster.label, cluster.token].forEach((token) => {
       if (token != null && !indexByToken.has(String(token))) {
         indexByToken.set(String(token), index);
       }

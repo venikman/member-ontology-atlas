@@ -63,6 +63,24 @@ test("buildAtlasDataFromPoints assigns clusters across mixed point shapes", () =
   assert.deepEqual([...data.indexesByCluster[0]], [0, 2, 4]);
   assert.deepEqual([...data.indexesByCluster[1]], [1, 3]);
   assert.equal(data.source, "adapter");
+
+  // Public render-safe tiles carry opaque group tokens; when the manifest group
+  // declares its token, points map to that cluster instead of collapsing to 0.
+  const tokenClusters = resolveAtlasClusters({
+    sourceKind: "production",
+    groups: [
+      { group_id: "g:a", kind: "topic", label: "A", group_token: "rtok_aaa" },
+      { group_id: "g:b", kind: "topic", label: "B", group_token: "rtok_bbb" }
+    ]
+  });
+  const tokenData = buildAtlasDataFromPoints(
+    [
+      { x: 0, y: 0, group_token: "rtok_bbb" },
+      { x: 1, y: 1, group_token: "rtok_aaa" }
+    ],
+    { clusters: tokenClusters }
+  );
+  assert.deepEqual([...tokenData.cluster], [1, 0], "opaque render tokens map to the declaring group");
 });
 
 test("buildAtlasDataFromPoints rescales arbitrary coordinate ranges into the world span", () => {
