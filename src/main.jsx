@@ -130,10 +130,11 @@ function clusterAnchorForView(index, viewMode = "ontology", clusters = ONTOLOGY_
   if (!cluster) {
     return { x: 0, y: 0 };
   }
-  // Adapter-resolved clusters carry real centroid anchors and do not follow the
-  // synthetic family/key lens model, so keep their reprojection as identity.
+  // Adapter-resolved clusters carry real centroid anchors already in world
+  // space and do not follow the synthetic family/key lens model, so use the
+  // centroid directly (no inward pull) and keep reprojection as identity.
   if (clusters !== ONTOLOGY_CLUSTERS) {
-    return { x: cluster.cx * 0.78, y: cluster.cy * 0.78 };
+    return { x: cluster.cx, y: cluster.cy };
   }
   return projectMemberCoordinates(
     {
@@ -2336,7 +2337,7 @@ function AtlasCanvas({
         if (family !== null && cluster.family !== family) {
           return;
         }
-        const screen = worldToScreen(clusterAnchorForView(index, mode), transform, camera);
+        const screen = worldToScreen(clusterAnchorForView(index, mode, data.clusters ?? ONTOLOGY_CLUSTERS), transform, camera);
         if (screen.x < -120 || screen.x > transform.width + 120 || screen.y < 44 || screen.y > transform.height + 80) {
           return;
         }
@@ -2946,7 +2947,7 @@ export function App({ initialView = null } = {}) {
   const contextManifest = useAtlasManifest();
   const contextSessionAccess = useAtlasSessionAccess();
   const initialViewRef = useRef(false);
-  const syntheticLoadStartedRef = useRef(false);
+  const dataRef = useRef(null);
   // Cluster/group descriptors that drive colors, legend, labels and anchors.
   // Adapter data attaches its resolved descriptors to the SoA; the synthetic
   // path has none, so this falls back to the built-in constant unchanged.
@@ -2956,6 +2957,12 @@ export function App({ initialView = null } = {}) {
     setHover(null);
     setHoverPoint(null);
   };
+
+  // Mirror the loaded dataset into a ref so the loader can tell whether data has
+  // actually arrived, without depending on `data` (which would re-run the loader).
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   useEffect(() => {
     let cancelled = false;
@@ -2998,12 +3005,20 @@ export function App({ initialView = null } = {}) {
       };
     }
 
-    // Synthetic demo path (unchanged). Gated so it loads once even if the effect
-    // re-runs when the manifest resolves.
-    if (syntheticLoadStartedRef.current) {
+    // If an adapter is present, wait for its manifest before falling back to the
+    // synthetic worker, so a real-adapter consumer never spins up (and discards)
+    // the heavy synthetic sample.
+    if (contextAdapter && !contextManifest) {
       return undefined;
     }
-    syntheticLoadStartedRef.current = true;
+
+    // Synthetic demo path. Load only while no data is present yet, so a re-run
+    // (when the manifest resolves) never restarts a completed load — yet a worker
+    // terminated before it posted can still be retried (dataRef stays null until
+    // data actually arrives).
+    if (dataRef.current) {
+      return undefined;
+    }
     let worker = null;
     const loadOnMainThread = () => {
       if (cancelled) {

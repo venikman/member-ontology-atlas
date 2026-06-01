@@ -125,7 +125,8 @@ test("sessionAccess prop measurably changes protected-workflow gating", async ()
   const productionAdapter = (sessionAccess) => ({
     ...createSyntheticDemoAdapter(),
     loadManifest: async () => productionReadyManifest,
-    getSessionAccess: async () => sessionAccess
+    getSessionAccess: async () => sessionAccess,
+    loadPointTile: async () => ({ points: [{ x: 0, y: 0 }, { x: 12, y: 8 }, { x: -7, y: 5 }] })
   });
 
   // Unauthorized live session → table workflow fails closed.
